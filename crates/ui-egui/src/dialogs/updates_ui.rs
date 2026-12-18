@@ -11,8 +11,8 @@ use crate::SlideApp;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// What Help > Check for Updates… answers in Nightly, which ArtCraft Launcher updates.
-pub(crate) const NIGHTLY_UPDATES: &str = "SnipeDeck Nightly is updated by ArtCraft Launcher";
+/// What Help > Check for Updates… answers in Nightly, which Snipe Hub updates.
+pub(crate) const NIGHTLY_UPDATES: &str = "SnipeDeck Nightly is updated by Snipe Hub";
 
 pub(crate) struct Runtime {
     updater: Updater,

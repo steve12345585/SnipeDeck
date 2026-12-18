@@ -19,7 +19,7 @@ artwork. The ribbon and menu icons stay original drawings.
 | `docs/brand/snipe-mark.png`, `docs/brand/snipe-mark.png` | Snipe project | Snipe mark (SVG wraps the raster master) | Snipe brand terms | README footer, About |
 | `docs/brand/snipedeck-icon.png` | Snipe project | SnipeDeck app-icon master | Snipe brand terms | Source of the app icon |
 | `docs/brand/snipedeck-wordmark.png` | Snipe project | SnipeDeck wordmark master | Snipe brand terms | Brand master |
-| `docs/brand/LICENSE-brand.txt` | Snipe project | Snipe brand terms (rewritten during the fork; ArtCraft marks no longer ship) | — (licence text) | Terms for the Snipe marks |
+| `docs/brand/LICENSE-brand.txt` | Snipe project | Snipe brand terms (rewritten during the fork; Snipe marks no longer ship) | — (licence text) | Terms for the Snipe marks |
 | `assets/app-icon/snipedeck-1024.png`, `assets/app-icon/hicolor/*/apps/com.snipebrowser.snipedeck.png` | Snipe project | rendered from the SnipeDeck icon master (`docs/brand/snipedeck-icon.png`) | MIT OR Apache-2.0 | SnipeDeck app icon |
 | `assets/app-icon/snipedeck-mark.svg` | Snipe project | vector-traced from the SnipeDeck icon raster master | MIT OR Apache-2.0 | About and the Backstage mark |
 | `packaging/macos/dmg/background.svg` | @XusBadia | DeckCraft macOS DMG window background, original work for this repository (2026-10-08), derived from the DeckCraft app icon `assets/app-icon/snipedeck-1024.png` (referenced via `<image>`, not copied); text is outlined Inter / JetBrains Mono glyph paths | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) | Finder window of the macOS DMG; `packaging/macos/dmg/generate.py` renders it to `background.tiff` |

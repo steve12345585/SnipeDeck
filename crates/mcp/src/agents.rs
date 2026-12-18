@@ -1,4 +1,4 @@
-//! Agents in the open window: the CLI's side of the ArtCraft Launcher's switch.
+//! Agents in the open window: the CLI's side of the Snipe Hub's switch.
 //!
 //! While the launcher's *Settings › AI agents* switch names SnipeDeck (behind the suite's `AI-MCP`
 //! flag), the desktop app serves its control channel on loopback and publishes where in its
@@ -31,9 +31,9 @@ use serde_json::{Value, json};
 use crate::backend::Backend;
 use crate::headless::Headless;
 
-/// The id the ArtCraft Launcher's app list names SnipeDeck by (its catalog id).
+/// The id the Snipe Hub's app list names SnipeDeck by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "snipedeck";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/SnipeDeck`).
+/// The app's name in messages and its default agent folder (`Documents/Snipe/Agents/SnipeDeck`).
 pub const APP_NAME: &str = "SnipeDeck";
 /// The desktop app's file name beside the CLI (without `.exe`).
 pub const APP_EXE: &str = "snipedeck";
@@ -283,7 +283,7 @@ impl Backend for LiveBackend {
     }
 
     fn describe(&self) -> String {
-        "the open SnipeDeck window while AI agents may use it (ArtCraft Launcher › Settings › AI agents), otherwise a session without a window".into()
+        "the open SnipeDeck window while AI agents may use it (Snipe Hub › Settings › AI agents), otherwise a session without a window".into()
     }
 }
 

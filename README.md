@@ -2,7 +2,7 @@
   <a href="https://snipebrowser.com/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/brand/snipe-logo-white.png">
-      <img alt="ArtCraft" src="docs/brand/snipe-logo.png" width="200">
+      <img alt="Snipe" src="docs/brand/snipe-logo.png" width="200">
     </picture>
   </a>
 </p>
@@ -36,17 +36,17 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the Snipe community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
   <a href="https://snipebrowser.com"><b>SnipeDeck on snipebrowser.com</b></a> ·
-  <a href="https://snipebrowser.com/">ArtCraft</a> ·
+  <a href="https://snipebrowser.com/">Snipe</a> ·
   <a href="https://snipebrowser.com">All Crafting Apps</a>
 </p>
 
 > [!NOTE]
-> **ArtCraft is a community of artists from all walks of life.** Painters, photographers,
+> **Snipe is a community of artists from all walks of life.** Painters, photographers,
 > filmmakers, illustrators, designers, animators, hobbyists, and people who picked up a pencil
 > last week. If you make things, you're one of us. **[Come say hi on Discord](https://discord.gg/vs3eh5YhX).**
 
@@ -178,7 +178,7 @@ See [ROADMAP.md](ROADMAP.md) for the stage, numbers by dimension and what's next
 SnipeDeck has a separate **SnipeDeck Nightly** channel for Launcher-managed nightly builds beside
 the stable app: its own application ID, package identity, data folder, taskbar entry and window
 class, so it never reads or writes stable SnipeDeck's settings, recovery autosaves, logs, user
-dictionary or single window state. The Nightly app is started only by ArtCraft Launcher
+dictionary or single window state. The Nightly app is started only by Snipe Hub
 (`--launch-profile nightly-v1 --profile-root <dir> -- <files>`); the profile root is validated and
 fenced against every stable data and install folder, so a Nightly window cannot fall back to
 stable state. Nightly is managed by the Launcher and does not self-update.
@@ -305,7 +305,7 @@ FreeBSD 15.1-STABLE; older FreeBSD releases are not supported by these binaries.
 ## The Crafting Apps
 
 SnipeDeck is one of the **Crafting Apps**: free, open-source creative tools from the
-[ArtCraft](https://snipebrowser.com/) team, each written from scratch in Rust and each able to
+[Snipe](https://snipebrowser.com/) team, each written from scratch in Rust and each able to
 stand on its own.
 
 | | App | What it's for | Code | Learn more |
@@ -327,12 +327,12 @@ stand on its own.
 | <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://snipebrowser.com) |
 | <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
 
-And [**ArtCraft**](https://snipebrowser.com/) itself, our AI image and video studio for artists who want real control.
+And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio for artists who want real control.
 
 <br>
 
 <p align="center">
-  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://discord.gg/vs3eh5YhX"><img alt="Join the Snipe community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
@@ -354,7 +354,7 @@ And [**ArtCraft**](https://snipebrowser.com/) itself, our AI image and video stu
 ## License and credits
 
 SnipeDeck is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 ArtCraft Team and the SnipeDeck contributors. Required notices are in [NOTICE](NOTICE).
+Copyright (c) 2026 Snipe Team and the SnipeDeck contributors. Required notices are in [NOTICE](NOTICE).
 
 Bundled fonts, icons, images and other assets keep their own open licenses; each one is listed
 with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md).
@@ -362,12 +362,12 @@ with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md).
 SnipeDeck's themes, layouts, shape geometry, icons and sample decks are original work, drawn or
 generated in code; no proprietary artwork, fonts, themes or templates are used.
 
-The ArtCraft name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
-ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
+The Snipe name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
+Snipe Team and are not covered by this license. They may be used only unmodified, and only as
 part of this repository and SnipeDeck, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 Forks and modified versions must remove them.
 
 <p align="center">
-  <a href="https://snipebrowser.com/"><img alt="ArtCraft" src="docs/brand/snipe-mark.png" width="28"></a><br>
-  <sub>Made by the <a href="https://snipebrowser.com/">ArtCraft</a> team and community.</sub>
+  <a href="https://snipebrowser.com/"><img alt="Snipe" src="docs/brand/snipe-mark.png" width="28"></a><br>
+  <sub>Made by the <a href="https://snipebrowser.com/">Snipe</a> team and community.</sub>
 </p>

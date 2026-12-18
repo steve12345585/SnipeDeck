@@ -23,7 +23,7 @@ impl Default for Headless {
 /// The method the `agent_folders` tool calls: the folders this session's file commands may use.
 pub const FOLDERS_METHOD: &str = "agent.folders";
 /// What a tool that needs the window says in a session without one.
-pub const NEEDS_WINDOW: &str = "it needs the open SnipeDeck window: open SnipeDeck with AI agents on (ArtCraft Launcher › Settings › AI agents) \
+pub const NEEDS_WINDOW: &str = "it needs the open SnipeDeck window: open SnipeDeck with AI agents on (Snipe Hub › Settings › AI agents) \
 and run `snipedeck-cli mcp` without --headless";
 
 /// The `agent_folders` answer of a headless session confined to `roots` (`None`: not confined):

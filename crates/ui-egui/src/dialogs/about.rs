@@ -18,8 +18,8 @@ fn about_info() -> AboutInfo {
     )
     .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/snipedeck-mark.svg")))
     .community(AboutLink::new(tl!("Join our community on Discord"), links::DISCORD))
-    .links([AboutLink::new("snipebrowser.com", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
-    .built_with(tl!("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the SnipeDeck contributors"))
+    .links([AboutLink::new("snipebrowser.com", links::APP_PAGE), AboutLink::new(tl!("Support Forums"), links::FORUM), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
+    .built_with(tl!("MIT OR Apache-2.0 · © 2026 Snipe Team and the SnipeDeck contributors"))
 }
 
 /// "Version X.Y.Z", with the build of [`build_version`].

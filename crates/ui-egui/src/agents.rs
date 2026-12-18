@@ -1,11 +1,11 @@
-//! Agents in the open window: while the ArtCraft Launcher's *Settings › AI agents* switch names
+//! Agents in the open window: while the Snipe Hub's *Settings › AI agents* switch names
 //! SnipeDeck, the window serves its control channel to agents on loopback.
 //!
 //! The switch, the control server, its token and the connection file `snipedeck-cli mcp` finds the
 //! window by are the framework's (`craft::automation::agents::AgentSwitch` and `AgentLink`).
 //! SnipeDeck supplies its agent settings (saved by `app.agents`), answers the requests with its own
 //! control methods ([`crate::control`]) and confines every file they open or save to the agent
-//! folders: those set in Preferences › AI Integrations, or `Documents/ArtCraft/Agents/SnipeDeck`
+//! folders: those set in Preferences › AI Integrations, or `Documents/Snipe/Agents/SnipeDeck`
 //! for an empty one. Without a folder of a kind, that kind of access is refused.
 
 use std::path::{Path, PathBuf};
@@ -19,9 +19,9 @@ use serde_json::{Value, json};
 
 use crate::SlideApp;
 
-/// The id the ArtCraft Launcher's app list names SnipeDeck by (its catalog id).
+/// The id the Snipe Hub's app list names SnipeDeck by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "snipedeck";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/SnipeDeck`).
+/// The app's name in messages and its default agent folder (`Documents/Snipe/Agents/SnipeDeck`).
 pub const APP_NAME: &str = "SnipeDeck";
 /// The id of the Preferences page of the agent settings, and the key they sit under in its draft.
 pub const PAGE: &str = "integrations";

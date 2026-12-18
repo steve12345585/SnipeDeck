@@ -29,5 +29,5 @@ jobs:
     with:
       app-name: snipedeck
       app-dir: SnipeDeck
-      install-relative-path: Programs/ArtCraft/SnipeDeck
+      install-relative-path: Programs/Snipe/SnipeDeck
       install-scope: perUser

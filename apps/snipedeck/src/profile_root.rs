@@ -49,11 +49,11 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = Vec::new();
         // The MSI's default per-user and per-machine folders (install-policy.wxi).
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("SnipeDeck"));
+            roots.push(local.join("Programs").join("Snipe").join("SnipeDeck"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("SnipeDeck"));
+                roots.push(base.join("Snipe").join("SnipeDeck"));
             }
         }
         roots
@@ -156,8 +156,8 @@ mod tests {
         let roots = extra_forbidden_roots(|key| env.get(key).cloned());
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&PathBuf::from(r"C:\Users\me\AppData\Local\Programs\ArtCraft\SnipeDeck")));
-            assert!(roots.contains(&PathBuf::from(r"C:\Program Files\ArtCraft\SnipeDeck")));
+            assert!(roots.contains(&PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Snipe\SnipeDeck")));
+            assert!(roots.contains(&PathBuf::from(r"C:\Program Files\Snipe\SnipeDeck")));
         }
         #[cfg(target_os = "macos")]
         {

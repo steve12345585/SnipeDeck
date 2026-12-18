@@ -237,12 +237,12 @@ impl AgentsPart {
     }
 
     /// The page: with the suite's `AI-MCP` flag, the framework's Agents page over the draft (the
-    /// ArtCraft Launcher's switch decides; the page has none of its own); without it, a line that
+    /// Snipe Hub's switch decides; the page has none of its own); without it, a line that
     /// says so, as SnipeDeck had no agent settings before the switch. Returns whether the draft changed.
     fn show(&mut self, ui: &mut Ui) -> bool {
         if !self.mcp_flag {
             craft::ui::display::Text::new(tl!(
-                "Agents use SnipeDeck without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
+                "Agents use SnipeDeck without a window. The Snipe Hub's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
             ))
             .shade(craft::ui::display::Shade::Muted)
             .show(ui);
@@ -319,7 +319,7 @@ impl PreferencesModel for PreferencesDialog {
         let mut pages = vec![page];
         #[cfg(not(target_arch = "wasm32"))]
         if self.agents.is_some() {
-            let keywords = "agents AI MCP ArtCraft Launcher control port folders";
+            let keywords = "agents AI MCP Snipe Hub control port folders";
             pages.push(PageSpec::custom(crate::agents::PAGE, crate::agents::PAGE_TITLE).keywords(keywords).resettable(false));
         }
         pages

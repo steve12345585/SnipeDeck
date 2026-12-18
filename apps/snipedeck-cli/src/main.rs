@@ -741,7 +741,7 @@ fn app(args: &[String]) -> Result<(), String> {
 
 /// The stderr line `mcp --connect` prints: the flag works for one more release.
 #[cfg(not(target_arch = "wasm32"))]
-const CONNECT_DEPRECATED: &str = "snipedeck-cli: --connect is deprecated and will be removed in a later release; plain `snipedeck-cli mcp` finds the open SnipeDeck window while AI agents are on in ArtCraft Launcher › Settings › AI agents";
+const CONNECT_DEPRECATED: &str = "snipedeck-cli: --connect is deprecated and will be removed in a later release; plain `snipedeck-cli mcp` finds the open SnipeDeck window while AI agents are on in Snipe Hub › Settings › AI agents";
 
 /// Plain `mcp`'s window lookup: the agent settings in the app's settings folder `dir`, the
 /// closed-app choice (`--when-closed` overrides the saved one) and the desktop app beside this CLI
@@ -754,7 +754,7 @@ fn live_backend(dir: std::path::PathBuf, when_closed: Option<craft::automation::
     snipedeck_mcp::agents::LiveBackend::new(cfg)
 }
 
-/// `mcp`: the open SnipeDeck window while the person lets agents use it (the ArtCraft Launcher's
+/// `mcp`: the open SnipeDeck window while the person lets agents use it (the Snipe Hub's
 /// switch), found through its connection file on every tool call, otherwise a headless session
 /// (`snipedeck_mcp::agents`). `--headless`, `--sample` and the automation roots always run headless.
 /// `--connect PORT` drives an app started with `snipedeck --control PORT` (deprecated).

@@ -9,9 +9,9 @@ parse error.
 
 ## Agents in the open window
 
-One switch serves every Craft app: *ArtCraft Launcher › Settings › AI agents*. With the suite's
+One switch serves every Craft app: *Snipe Hub › Settings › AI agents*. With the suite's
 `AI-MCP` flag on, SnipeDeck lets agents into its open window while that switch names it; the
-launcher also adds one `ArtCraft` entry to the MCP clients it supports, so SnipeDeck writes no client
+launcher also adds one `Snipe` entry to the MCP clients it supports, so SnipeDeck writes no client
 configuration of its own.
 
 - **The window** (`crates/ui-egui/src/agents.rs`, over the framework's `AgentLink`): while the
@@ -29,7 +29,7 @@ configuration of its own.
   SnipeDeck and wait for it, work without a window, or answer with an error. `--when-closed
   launch|headless|error` overrides it for one session.
 - **Folders**: an agent's requests in the window open and save files only in the agent folders set
-  in *Preferences › AI Integrations* (`Documents/ArtCraft/Agents/SnipeDeck` when none is set). That
+  in *Preferences › AI Integrations* (`Documents/Snipe/Agents/SnipeDeck` when none is set). That
   covers the engine's commands, the window's own reads and writes (`app.open`, `ui.render` and
   screenshots with a `path`, Save to a presentation's own path) and the commands the keys and
   clicks an agent queues fire later. The `agent_folders` tool names the folders; a headless session

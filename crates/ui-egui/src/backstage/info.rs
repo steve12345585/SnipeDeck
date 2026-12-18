@@ -224,7 +224,7 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
                 let _ = app.run("app.about", json!({}));
             }
             for (label, url) in
-                [("Join our community on Discord", snipedeck_engine::links::DISCORD), ("Source on GitHub", snipedeck_engine::links::GITHUB)]
+                [("Join our community on Discord", snipedeck_engine::links::DISCORD), ("Support Forums", snipedeck_engine::links::FORUM), ("Source on GitHub", snipedeck_engine::links::GITHUB)]
             {
                 Link::new(tl!(label)).url(url).show(ui);
             }

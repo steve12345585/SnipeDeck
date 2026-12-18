@@ -71,7 +71,7 @@ impl SlideApp {
         }
     }
 
-    /// Lets agents into this window while the ArtCraft Launcher's switch names SnipeDeck
+    /// Lets agents into this window while the Snipe Hub's switch names SnipeDeck
     /// ([`crate::agents`]): their requests, the input they queue and the files the window opens and
     /// saves for them stay inside the agent folders.
     #[cfg(not(target_arch = "wasm32"))]

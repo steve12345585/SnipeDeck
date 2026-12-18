@@ -229,7 +229,7 @@ if has appimage; then
   cp -R "$STAGE" "$APPDIR"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     # Not a symlink: the nightly AppImage starts the app with its launch profile, so an AppImage
-    # run is isolated like the distro package even without the ArtCraft Launcher. The GUI takes
+    # run is isolated like the distro package even without the Snipe Hub. The GUI takes
     # the name the launcher looks for, and the entry names the launcher for integrations that
     # read it.
     install -Dm755 "$APPDIR/usr/bin/snipedeck" "$APPDIR/usr/bin/snipedeck-bin"

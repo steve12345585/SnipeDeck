@@ -117,7 +117,7 @@ fn write_agent_settings(dir: &std::path::Path, settings: &craft::automation::age
     })
 }
 
-/// Agents in the open window (`snipedeck_ui_egui::agents`): while the ArtCraft Launcher's switch
+/// Agents in the open window (`snipedeck_ui_egui::agents`): while the Snipe Hub's switch
 /// names SnipeDeck, the window serves agents on loopback and publishes the connection in its
 /// settings folder `dir`, where `snipedeck-cli mcp` finds it. A connection file a crashed run left
 /// is removed first. With `--control` (`launched`, the server it started, or `None` when it
@@ -328,7 +328,7 @@ fn main() -> eframe::Result {
     // The engine's first Session chains its panic hook to the platform crash hook.
     let logger = logs::install(NAMES);
     logs::crash::install("SnipeDeck", env!("CARGO_PKG_VERSION"), None);
-    // Nightly is managed by ArtCraft Launcher: no stable self-update helper runs in it.
+    // Nightly is managed by Snipe Hub: no stable self-update helper runs in it.
     if !nightly
         && let Some(done) = craft_update::self_update::finish(&snipedeck_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
     {
@@ -479,7 +479,7 @@ fn main() -> eframe::Result {
                 app.with_agents(agents_link(ctx, dir.clone(), control.port.is_some(), listening.as_ref()));
             }
             if !nightly {
-                // Nightly is managed by ArtCraft Launcher: no self-update prompt or stable feed.
+                // Nightly is managed by Snipe Hub: no self-update prompt or stable feed.
                 app.enable_update_checks();
             }
             // Finder can't make an app the default for a file type while it runs from a disk image
