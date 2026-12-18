@@ -68,7 +68,7 @@ impl std::error::Error for AppError {}
 /// family (the comment reactions and other emoji text) and Hack for symbols such as ◀. Every window that draws the
 /// app's text installs this one.
 pub(crate) fn ui_fonts() -> craft::ui::fonts::UiFonts<'static> {
-    let faces: Vec<_> = deckcraft_fonts::CRAFT_FONTS
+    let faces: Vec<_> = snipedeck_fonts::CRAFT_FONTS
         .iter()
         .map(|face| craft::ui::fonts::EmbeddedFace {
             family: face.family,
@@ -341,7 +341,7 @@ impl SlideApp {
     pub fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         // Commands the keys and clicks an agent queued fire here, held to its folders.
         let roots = self.agent_scope();
-        deckcraft_engine::file_access::confine(roots.as_ref(), || self.input_pass(ctx, raw));
+        snipedeck_engine::file_access::confine(roots.as_ref(), || self.input_pass(ctx, raw));
     }
 
     fn input_pass(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
@@ -360,6 +360,7 @@ impl SlideApp {
                     path: Some(file.path().to_owned()),
                     name: file.path().file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(),
                     bytes: None,
+                    handle: None,
                 })
                 .collect();
             intake.sender().dropped(dropped);
@@ -397,7 +398,7 @@ impl SlideApp {
     /// Pumps background work even while the window is hidden, then runs its one close path.
     pub fn logic(&mut self, ctx: &egui::Context) {
         let roots = self.agent_scope();
-        deckcraft_engine::file_access::confine(roots.as_ref(), || self.logic_pass(ctx));
+        snipedeck_engine::file_access::confine(roots.as_ref(), || self.logic_pass(ctx));
     }
 
     fn logic_pass(&mut self, ctx: &egui::Context) {
@@ -413,7 +414,7 @@ impl SlideApp {
             self.take_file_answers();
         }
         // AutoRecover writes the app's own folder, also while an agent's input is handled.
-        deckcraft_engine::file_access::unconfined(|| self.autosave_if_due(ctx));
+        snipedeck_engine::file_access::unconfined(|| self.autosave_if_due(ctx));
         self.tick_media_clock(ctx);
         // Exit work must finish before the platform quits inside this callback.
         embed::logic(ctx, || {
@@ -428,7 +429,7 @@ impl SlideApp {
     /// Lays out the title, ribbon, status and document, or the one active full-window page.
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         let roots = self.agent_scope();
-        deckcraft_engine::file_access::confine(roots.as_ref(), || self.ui_pass(ui));
+        snipedeck_engine::file_access::confine(roots.as_ref(), || self.ui_pass(ui));
         self.settle_agent_input(ui.ctx());
     }
 
@@ -574,7 +575,7 @@ impl SlideApp {
                         let bytes = match (file.bytes, file.path) {
                             (Some(bytes), _) => Ok(bytes.to_vec()),
                             (None, Some(path)) => match path.to_str() {
-                                Some(path) => deckcraft_engine::io::read_file_with(
+                                Some(path) => snipedeck_engine::io::read_file_with(
                                     path,
                                     |path| self.host.files().read_metadata(std::path::Path::new(path)).map_err(|error| error.to_string()),
                                     |path| self.host.files().read(std::path::Path::new(path)).map_err(|error| error.to_string()),

@@ -1,4 +1,4 @@
-# Builds the unsigned Apple-silicon DeckCraft Nightly (packaging/macos/nightly.sh) on a hosted
+# Builds the unsigned Apple-silicon SnipeDeck Nightly (packaging/macos/nightly.sh) on a hosted
 # macOS runner and checks the archive as the Launcher unpacks it, ending with the bundle's version
 # query (packaging/macos/nightly-verify.sh --expect unsigned). No secrets and no environment: the
 # real Nightly is signed and notarized by the shared release-ref signer (craft-common-actions),
@@ -46,13 +46,13 @@ jobs:
       - name: Check out craft-fonts
         uses: actions/checkout@v7.0.1
         with:
-          repository: storytold/craft-fonts
+          repository: steve12345585/snipe-fonts
           ref: 37827adc41fd165f9a9234ac40f94dbad353aa69
           path: craft-fonts
       - name: Check out craft-i18n
         uses: actions/checkout@v7.0.1
         with:
-          repository: storytold/craft-i18n
+          repository: steve12345585/Snipe-i18n
           path: craft-i18n
       # The hosted image ships rustup: install the current stable plus the macOS target, with no new
       # action pin for one job. Cargo enforces [workspace.package] rust-version.
@@ -68,17 +68,17 @@ jobs:
           sha="$(git rev-parse HEAD)"
           date="$(date -u +%Y-%m-%d)"
           {
-            echo "DECKCRAFT_BUILD_SHA=$sha"
-            echo "DECKCRAFT_BUILD_DATE=$date"
-            echo "DECKCRAFT_VERSION=$base-nightly.${date//-/}.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT.g${sha:0:12}"
+            echo "SNIPEDECK_BUILD_SHA=$sha"
+            echo "SNIPEDECK_BUILD_DATE=$date"
+            echo "SNIPEDECK_VERSION=$base-nightly.${date//-/}.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT.g${sha:0:12}"
           } >>"$GITHUB_ENV"
       - name: Build the unsigned Nightly bundle
         env:
-          DECKCRAFT_BUILD_CHANNEL: nightly-v1
+          SNIPEDECK_BUILD_CHANNEL: nightly-v1
           CARGO_TARGET_DIR: ${{ runner.temp }}/nightly-targets
           DIST: ${{ runner.temp }}/nightly-dist
           CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
           CRAFT_FONTS_REQUIRED: "1"
         run: bash packaging/macos/nightly.sh --arch aarch64
       - name: Check the archive and the bundle's version
-        run: bash packaging/macos/nightly-verify.sh --expect unsigned --input "$RUNNER_TEMP/nightly-dist/deckcraft-$DECKCRAFT_VERSION-macos-aarch64-nightly.zip"
+        run: bash packaging/macos/nightly-verify.sh --expect unsigned --input "$RUNNER_TEMP/nightly-dist/snipedeck-$SNIPEDECK_VERSION-macos-aarch64-nightly.zip"

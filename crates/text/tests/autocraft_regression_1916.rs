@@ -1,10 +1,10 @@
-use deckcraft_fonts::FontDb;
-use deckcraft_geom::Rect;
-use deckcraft_model::defaults;
-use deckcraft_model::resolve::Ctx;
-use deckcraft_model::text::{Bullet, TextBody};
-use deckcraft_model::{LayoutType, Presentation, Xfrm};
-use deckcraft_text::{GlyphRun, NoFields, Opts, layout};
+use snipedeck_fonts::FontDb;
+use snipedeck_geom::Rect;
+use snipedeck_model::defaults;
+use snipedeck_model::resolve::Ctx;
+use snipedeck_model::text::{Bullet, TextBody};
+use snipedeck_model::{LayoutType, Presentation, Xfrm};
+use snipedeck_text::{GlyphRun, NoFields, Opts, layout};
 
 fn lay_sym(text: &str, sym: &str) -> Vec<GlyphRun> {
     let mut p = Presentation::default();

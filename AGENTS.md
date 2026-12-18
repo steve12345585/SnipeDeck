@@ -21,15 +21,15 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 ## Changing code
 
 8. A PR SHOULD cover one issue and change nothing the fix does not need, except refactors; open an issue for other bugs you find. Moving code and changing behaviour SHOULD be separate PRs, so a move reviews as a move.
-9. Reusable parsers, codecs, protocols and widgets SHOULD live in storytold/craft-libs: extend it instead of adding an app copy. A move is its own PR that keeps behaviour, limits, attribution and tests; app-specific policy stays in the app. An app SHOULD NOT depend on another app's crates.
-10. Git dependencies SHOULD come only from storytold, with all storytold/craft-libs crates at one `rev` that is merged on storytold/craft-libs `main`; a `rev` move is its own PR.
+9. Reusable parsers, codecs, protocols and widgets SHOULD live in steve12345585/snipe-libs: extend it instead of adding an app copy. A move is its own PR that keeps behaviour, limits, attribution and tests; app-specific policy stays in the app. An app SHOULD NOT depend on another app's crates.
+10. Git dependencies SHOULD come only from storytold, with all steve12345585/snipe-libs crates at one `rev` that is merged on steve12345585/snipe-libs `main`; a `rev` move is its own PR.
 11. Apps SHOULD be Rust only: no handwritten JavaScript or TypeScript, Tauri, Electron or webview.
 12. Calendar dates SHOULD use `chrono`; code SHOULD NOT hand-roll calendar or UTC math.
 13. Fix the code a lint reports; you SHOULD NOT silence it with an `allow` attribute or a lint-config edit. Non-test code SHOULD NOT panic; `unsafe`, with its `allow(unsafe_code)`, belongs only in modules `## This repository` names, each block with a `// SAFETY:` comment.
 14. Panels SHOULD change engine state only through registered commands, so the automation interface can do everything a panel does. Colours, sizes and fonts SHOULD come from theme tokens, so every theme applies. Every feature SHOULD also work without the GUI, through the automation interface.
 15. You SHOULD NOT present unsupported, partial or placeholder behaviour as success: tell the user, in the GUI and in CLI and automation results.
-16. User-facing text SHOULD go through the translation system with English as the key. Feature PRs SHOULD add English only; translations are added in storytold/craft-i18n. A missing translation shows in English and SHOULD NOT block a PR or release.
-17. Workflows SHOULD call storytold/craft-common-actions. A feature or fix PR SHOULD NOT change `.github/workflows/`; a CI change goes in its own PR, for its own review.
+16. User-facing text SHOULD go through the translation system with English as the key. Feature PRs SHOULD add English only; translations are added in steve12345585/Snipe-i18n. A missing translation shows in English and SHOULD NOT block a PR or release.
+17. Workflows SHOULD call steve12345585/snipe-common-actions. A feature or fix PR SHOULD NOT change `.github/workflows/`; a CI change goes in its own PR, for its own review.
 18. Agent entry points (`<app>-cli mcp`) MUST refuse to start without `--automation-read-root` and `--automation-write-root` and refuse file access outside them.
 19. An append-only progress log SHOULD get a new fragment file per change, at the path `## This repository` names, instead of editing the log, so parallel PRs don't conflict.
 20. You MUST keep secrets and personal details, except credits a person consented to, out of code, logs, fixtures and requests. You MUST report a vulnerability through the repository's private security advisory, never in public.
@@ -40,7 +40,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 
 23. You MUST NOT copy another product's code, assets or wording, and MUST NOT read GPL, LGPL or AGPL source. An agent that operates a proprietary app MUST only write a behaviour specification; an agent that writes code MUST NOT operate that app or read its install. Before learning from another product or adding an asset or fixture: read standards/clean-room.md.
 24. Every asset and fixture MUST be our own work or allowed by the clean-room standard, with its provenance recorded in the same change.
-25. Font files SHOULD go in storytold/craft-fonts, not other repositories. Before adding or embedding a font, read standards/licences.md.
+25. Font files SHOULD go in steve12345585/snipe-fonts, not other repositories. Before adding or embedding a font, read standards/licences.md.
 26. A new dependency's licence MUST be on standards/licences.md; one not on it needs a merged RFC first, so leave the dependency out until then.
 
 ## Tests
@@ -65,16 +65,16 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 
 ## This repository
 
-DeckCraft is a pure-Rust presentation application (PowerPoint parity target) for macOS, Windows, Linux, FreeBSD and the web (WASM). The siblings with the same conventions are checked out beside it (`../<app>`).
+SnipeDeck is a pure-Rust presentation application (PowerPoint parity target) for macOS, Windows, Linux, FreeBSD and the web (WASM). The siblings with the same conventions are checked out beside it (`../<app>`).
 
-- Layout (crates in `crates/`, by layer; `cargo xtask layers` checks it): L0 `geom`, `color`; L1 `model`, `fonts`; L2 `text`, `media`, `anim`, `format` (.deckcraft); L3 `render` (vello_cpu), `pptx`, `ppt` (97-2003 import); L4 `pdf` (export); L5 `engine` (session, history, commands, tools, keys); L6 `ui-egui`, `mcp` (nothing below L6 depends on egui, eframe, winit or rfd). Apps in `apps/`: `deckcraft` (desktop), `deckcraft-cli`, `deckcraft-web`. Preset shape geometry comes from `craft-drawingml` in craft-libs.
+- Layout (crates in `crates/`, by layer; `cargo xtask layers` checks it): L0 `geom`, `color`; L1 `model`, `fonts`; L2 `text`, `media`, `anim`, `format` (.snipedeck); L3 `render` (vello_cpu), `pptx`, `ppt` (97-2003 import); L4 `pdf` (export); L5 `engine` (session, history, commands, tools, keys); L6 `ui-egui`, `mcp` (nothing below L6 depends on egui, eframe, winit or rfd). Apps in `apps/`: `snipedeck` (desktop), `snipedeck-cli`, `snipedeck-web`. Preset shape geometry comes from `craft-drawingml` in craft-libs.
 - Commands: each is a file under `crates/engine/src/cmd/*` with id, label, menu place, shortcut, params doc, `enabled` and `run`. Pointer gestures go through `Session::pointer`, keys through `Session::key`.
 - Panic guard: `Session::execute` runs every command inside `crates/engine/src/guard.rs`.
 - Checks for the crates you changed: `cargo fmt --all --check`, `cargo clippy -p <crate> --all-targets -- -D warnings`, `cargo test -p <crate>` (or `cargo nextest run -p <crate>`), `cargo xtask wasm`, `cargo xtask assets` when assets change. `cargo xtask ci` runs all of them plus the layering check for the whole workspace.
 - `unsafe`: forbidden by the workspace lint (`unsafe_code = "forbid"`); no module uses it. Crates set `[lints] workspace = true`, and production crate roots declare the clippy deny attributes before modules.
 - Attribution: `ATTRIBUTION.md` (a row per file under `assets/`, `docs/images/`, `docs/brand/`; `cargo xtask assets` checks it) and `NOTICE`. The ArtCraft name and logos in `docs/brand/` are trademarks (`docs/brand/LICENSE-brand.txt`).
 - Fonts come from craft-fonts: builds embed `fonts/manifest.txt` and `fonts/latin-manifest.txt` from `CRAFT_FONTS_DIR`; `.cargo/config.toml` points it at `../craft-fonts` when that exists. `crates/fonts/build.rs` excludes Adobe's Source Sans/Serif/Han families and Noto CJK.
-- Run: `cargo run --release -p deckcraft -- --sample --control 7990` starts the app with a sample deck and the control channel (JSON lines on `127.0.0.1:7990`; methods in `crates/ui-egui/src/control.rs`, docs in `docs/control-protocol.md`). Headless: `deckcraft-cli render --sample --all --scale 1 out/` and `deckcraft-cli run --sample --cmd ... --export out.png`. MCP: `deckcraft-cli mcp --automation-read-root DIR --automation-write-root DIR` confines the headless server to those folders; `deckcraft-cli mcp --connect 7990` drives a running app, which the roots do not confine. See `docs/mcp.md`.
+- Run: `cargo run --release -p snipedeck -- --sample --control 7990` starts the app with a sample deck and the control channel (JSON lines on `127.0.0.1:7990`; methods in `crates/ui-egui/src/control.rs`, docs in `docs/control-protocol.md`). Headless: `snipedeck-cli render --sample --all --scale 1 out/` and `snipedeck-cli run --sample --cmd ... --export out.png`. MCP: `snipedeck-cli mcp --automation-read-root DIR --automation-write-root DIR` confines the headless server to those folders; `snipedeck-cli mcp --connect 7990` drives a running app, which the roots do not confine. See `docs/mcp.md`.
 - Headless column ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): `docs/parity-checklist.md` rows may carry a fifth `Headless` cell, `no (<reach>)` or `partial (<reach>)` with a reach of `window`, `os` or `engine-gap`; without one a row is `unknown`, and `cargo xtask parity` counts them in the summary. The rows name no command ids yet, so the check refuses `yes`: adding the engine command id a row needs comes first (LightCraft's `cmd:<id>` is the model).
 - Notes and progress: `plan/` is an optional gitignored notebook. Committed: `ROADMAP.md` (progress log), `docs/gaps.md` (work list), `docs/roadmap.md`, `docs/parity-checklist.md` (`cargo xtask parity` regenerates its summary), `docs/target-app-parity.md`, `docs/architecture.md`.
 - Contributor credits: `docs/contributors.md`.

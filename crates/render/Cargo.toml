@@ -1,21 +1,21 @@
 [package]
-name = "deckcraft-render"
+name = "snipedeck-render"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "DeckCraft renderer: slides, layouts and masters to pixels (vello_cpu): fills, outlines, effects, pictures, text, tables, charts"
+description = "SnipeDeck renderer: slides, layouts and masters to pixels (vello_cpu): fills, outlines, effects, pictures, text, tables, charts"
 
 [lints]
 workspace = true
 
 [dependencies]
-deckcraft-geom = { workspace = true }
-deckcraft-color = { workspace = true }
+snipedeck-geom = { workspace = true }
+snipedeck-color = { workspace = true }
 craft-metafile = { workspace = true }
-deckcraft-model = { workspace = true }
-deckcraft-anim = { workspace = true }
-deckcraft-fonts = { workspace = true }
-deckcraft-text = { workspace = true }
+snipedeck-model = { workspace = true }
+snipedeck-anim = { workspace = true }
+snipedeck-fonts = { workspace = true }
+snipedeck-text = { workspace = true }
 vello_cpu = { workspace = true }
 vello_common = { workspace = true }
 image = { workspace = true }

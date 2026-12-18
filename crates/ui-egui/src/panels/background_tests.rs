@@ -1,8 +1,8 @@
 //! Format Background pane: picture transparency, tiling, and Apply to All.
 
-use deckcraft_engine::Session;
-use deckcraft_model::style::PictureMode;
-use deckcraft_model::{Background, Fill};
+use snipedeck_engine::Session;
+use snipedeck_model::style::PictureMode;
+use snipedeck_model::{Background, Fill};
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;

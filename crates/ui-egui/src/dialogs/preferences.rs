@@ -15,7 +15,7 @@ use craft::ui::patterns::preferences::{
 };
 use craft::ui::table::Table;
 use craft::ui::text::TextField;
-use deckcraft_geom::Unit;
+use snipedeck_geom::Unit;
 use egui::{Context, Ui};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -203,7 +203,7 @@ impl AutoCorrectForm {
 }
 
 /// Preferences › AI Integrations: the agent settings, saved apart from the preferences where
-/// `deckcraft-cli mcp` reads them (`app.agents`), and the link's state the page shows.
+/// `snipedeck-cli mcp` reads them (`app.agents`), and the link's state the page shows.
 #[cfg(not(target_arch = "wasm32"))]
 struct AgentsPart {
     /// The settings as the page edits them, under [`crate::agents::PAGE`].
@@ -238,11 +238,11 @@ impl AgentsPart {
 
     /// The page: with the suite's `AI-MCP` flag, the framework's Agents page over the draft (the
     /// ArtCraft Launcher's switch decides; the page has none of its own); without it, a line that
-    /// says so, as DeckCraft had no agent settings before the switch. Returns whether the draft changed.
+    /// says so, as SnipeDeck had no agent settings before the switch. Returns whether the draft changed.
     fn show(&mut self, ui: &mut Ui) -> bool {
         if !self.mcp_flag {
             craft::ui::display::Text::new(tl!(
-                "Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
+                "Agents use SnipeDeck without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on."
             ))
             .shade(craft::ui::display::Shade::Muted)
             .show(ui);
@@ -653,7 +653,7 @@ mod agents_ok_tests {
         let base = std::env::temp_dir().join(format!("dc-ui-prefs-agents-ok-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(base.join("settings")).unwrap();
-        let mut h = harness(deckcraft_engine::Session::with_new(), crate::Services::default());
+        let mut h = harness(snipedeck_engine::Session::with_new(), crate::Services::default());
         let saved = Arc::new(Mutex::new(Vec::<AgentSettings>::new()));
         let into = saved.clone();
         let save: crate::agents::SaveFn = Box::new(move |settings| {
@@ -662,7 +662,7 @@ mod agents_ok_tests {
         });
         let agents = crate::agents::Agents::new(
             Some(base.join("settings")),
-            "DeckCraft test".into(),
+            "SnipeDeck test".into(),
             AgentSwitch::fixed(true, false),
             AgentSettings::default(),
             save,

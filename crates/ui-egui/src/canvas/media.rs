@@ -6,9 +6,9 @@ use craft::ui::bars::BarBackgroundPress;
 use craft::ui::buttons::IconButton;
 use craft::ui::canvas::CanvasSpace;
 use craft::ui::contract::{Props as _, Show as _, clicked};
-use deckcraft_engine::Target;
-use deckcraft_geom::Xfrm;
-use deckcraft_media::PlayState;
+use snipedeck_engine::Target;
+use snipedeck_geom::Xfrm;
+use snipedeck_media::PlayState;
 use egui::{Rect, Ui, UiBuilder, pos2, vec2};
 use serde_json::json;
 

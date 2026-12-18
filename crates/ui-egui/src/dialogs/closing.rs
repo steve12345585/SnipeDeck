@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use craft::quit::{CloseAnswer, CloseGuard, CloseScope, GuardStep};
-use craft::ui::dialog::{DialogHost, DialogId, StackDialog, UnsavedChangesDialog};
+use craft::ui::dialog::{DialogHost, DialogId, HostedUnsavedChangesDialog, StackDialog, UnsavedChangesDialog};
 use craft::ui::runtime::windows::{WindowAction, WindowHost};
-use deckcraft_model::Presentation;
+use snipedeck_model::Presentation;
 use egui::{Context, ViewportId};
 use serde_json::json;
 
@@ -21,12 +21,12 @@ pub(crate) fn open(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost, sco
     };
     app.start_closing(scope, uids);
     pump(app, ctx, host);
-    Ok(host.get::<UnsavedChangesDialog>().map(StackDialog::id))
+    Ok(host.get::<HostedUnsavedChangesDialog>().map(StackDialog::id))
 }
 
 /// Advances closing from consumed dialog answers and terminal save completions.
 pub(crate) fn pump(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost) {
-    let answer = host.take::<UnsavedChangesDialog>();
+    let answer = host.take::<HostedUnsavedChangesDialog>();
     let Some(mut closing) = app.dialogs.closing.take() else { return };
     if closing.asked && closing.guard.is_finished() {
         app.dialogs.closing = Some(closing);
@@ -88,13 +88,11 @@ pub(crate) fn pump(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost) {
                     continue;
                 };
                 let mut prompt = UnsavedChangesDialog::new(closing.scope, doc.title())
-                    .document_wording(true)
-                    .remaining(closing.guard.remaining())
-                    .note(tl!("Your changes will be lost if you don't save them."));
+                    .remaining(closing.guard.remaining());
                 if let Some(reason) = closing.reason.take() {
                     prompt = prompt.reason(reason);
                 }
-                host.open(prompt);
+                host.open(HostedUnsavedChangesDialog::new(prompt));
                 closing.asked = true;
                 break;
             }
@@ -252,7 +250,7 @@ mod tests {
     use std::sync::Arc;
 
     use craft::ui::shell::embed::CloseDecision;
-    use deckcraft_engine::Session;
+    use snipedeck_engine::Session;
 
     use super::*;
     use crate::Services;
@@ -264,10 +262,10 @@ mod tests {
         dialogs.with(|host| match answer {
             Some(answer) => {
                 let id = host.stack().top().expect("a prompt is open");
-                host.get_dyn_mut(id).and_then(|dialog| dialog.downcast_mut::<UnsavedChangesDialog>()).expect("the prompt").set_answer(answer);
-                assert!(host.confirm::<UnsavedChangesDialog>(&h.ctx));
+                host.get_dyn_mut(id).and_then(|dialog| dialog.downcast_mut::<HostedUnsavedChangesDialog>()).expect("the prompt").set_answer(answer);
+                assert!(host.confirm::<HostedUnsavedChangesDialog>(&h.ctx));
             }
-            None => assert!(host.cancel::<UnsavedChangesDialog>(&h.ctx)),
+            None => assert!(host.cancel::<HostedUnsavedChangesDialog>(&h.ctx)),
         });
     }
 
@@ -331,11 +329,11 @@ mod tests {
     #[test]
     fn a_cancelled_quit_keeps_the_recovery_of_a_presentation_answered_dont_save() {
         let (mut session, uids) = two_unsaved();
-        let dir = std::env::temp_dir().join(format!("deckcraft-closing-recovery-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("snipedeck-closing-recovery-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         session.recovery_dir = Some(dir.clone());
-        deckcraft_engine::recovery::save(&session, &dir).unwrap();
-        let recoverable = || deckcraft_engine::recovery::list(&dir).into_iter().map(|(uid, _)| uid).collect::<Vec<_>>();
+        snipedeck_engine::recovery::save(&session, &dir).unwrap();
+        let recoverable = || snipedeck_engine::recovery::list(&dir).into_iter().map(|(uid, _)| uid).collect::<Vec<_>>();
         let mut h = harness(session, Services::default());
         h.state_mut().start_closing(CloseScope::Quit, uids.clone());
         h.run_steps(4);
@@ -362,7 +360,7 @@ mod tests {
     fn a_presentation_changed_during_quit_is_asked_about() {
         let (mut session, uids) = two_unsaved();
         let second = session.documents()[1].doc.clone();
-        deckcraft_engine::cmd::file::mark_saved_snapshot(&mut session, uids[1], second, None).unwrap();
+        snipedeck_engine::cmd::file::mark_saved_snapshot(&mut session, uids[1], second, None).unwrap();
         session.set_active(1);
         let mut h = harness(session, Services::default());
         h.state_mut().start_closing(CloseScope::Quit, vec![uids[0]]);
@@ -394,7 +392,7 @@ mod tests {
         h.run_steps(4);
         let ticket = h.state().pending_files.last().expect("the download waits").ticket;
         h.state_mut().session.execute("slide.new", &json!({})).unwrap();
-        files.answer_to(ticket, craft::host::Picked::Downloaded("Presentation.deckcraft".into()));
+        files.answer_to(ticket, craft::host::Picked::Downloaded("Presentation.snipedeck".into()));
         h.run_steps(4);
         assert!(h.state().session.documents().iter().any(|doc| doc.uid == uid), "the later edit keeps the presentation open");
         assert!(crate::dialogs::top_dialog(&h.ctx).is_some(), "the later edit is asked about");

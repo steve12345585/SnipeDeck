@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=SnipeDeck
+GenericName=Presentation
+Comment=Create and present slide decks
+Exec=snipedeck %F
+TryExec=snipedeck
+Icon=com.snipebrowser.snipedeck
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.snipebrowser.snipedeck
+Categories=Office;Presentation;
+MimeType=application/x-snipedeck;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.presentationml.template;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.ms-powerpoint;
+Keywords=presentation;slides;slide show;deck;pptx;keynote;powerpoint;
