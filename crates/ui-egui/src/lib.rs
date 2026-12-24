@@ -17,6 +17,15 @@ macro_rules! tl {
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.snipebrowser.snipedeck.png")),
     accent: Some([0xf0, 0x7a, 0x1e]),
+    id: "snipedeck",
+    name: "SnipeDeck",
+    tagline: "Presentations and slide shows",
+    repo: "steve12345585/SnipeDeck",
+    former_ids: &["deckcraft"],
+    former_names: &["DeckCraft"],
+    developer: "Snipe Group Limited",
+    bundle_id_override: Some("com.snipebrowser.snipedeck"),
+
     ..craft::update::suite::DECKCRAFT
 };
 
