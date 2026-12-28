@@ -29,7 +29,8 @@ fn hex(rgb: snipedeck_color::Rgba) -> String {
 }
 
 /// Opens the presentation's twelve theme colours as a held form.
-pub(crate) fn open(_app: &SlideApp, ctx: &egui::Context, params: &Value) -> HostedParamDialog {
+pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> HostedParamDialog {
+    let active = app.session.active().and_then(|state| state.design_master()).map(|master| &master.theme.colors);
     let mut fields = DialogFields::new();
     fields.set("schemeName", params.get("name").and_then(Value::as_str).unwrap_or("Custom"));
     for slot in SchemeSlot::THEME {

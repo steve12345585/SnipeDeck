@@ -45,7 +45,7 @@ fn deck_with(frames: &str) -> Vec<u8> {
 }
 
 /// [`deck`] with `frames` in place of [`FRAME`] and `vml` as the drawing.
-fn deck_with_vml(frames: &str, vml: &str) -> Vec<u8> {
+fn deck_with_vml(frames: &str, vml: impl AsRef<[u8]>) -> Vec<u8> {
     deck_with_vml_preview(frames, vml, "preview.png", png(200), "")
 }
 
@@ -83,7 +83,7 @@ fn deck_with_vml_preview(frames: &str, vml: &str, preview: &str, preview_bytes: 
         media.push((format!("ppt/media/{preview}"), preview_bytes));
     }
     for (name, data) in [
-        ("ppt/drawings/vmlDrawing1.vml".to_string(), vml.as_bytes().to_vec()),
+        ("ppt/drawings/vmlDrawing1.vml".to_string(), vml.as_ref().to_vec()),
         ("ppt/drawings/_rels/vmlDrawing1.vml.rels".to_string(), vml_rels.into_bytes()),
     ] {
         out.start_file(name, o).expect("start");
@@ -116,10 +116,51 @@ fn a_vml_preview_inside_a_conditional_comment_is_found_by_its_o_spid() {
 }
 
 #[test]
+fn conditional_vml_previews_keep_their_ole_associations_across_xml_encodings() {
+    let second = FRAME.replace("id=\"90\" name=\"Object 3\"", "id=\"91\" name=\"Object 4\"").replace("_x0000_s2050", "_x0000_s2049");
+    let frames = format!("{FRAME}{second}");
+    let plain = VML.replace("id=\"_x0000_s2050\"", "id=\"_x0000_s1025\" o:spid=\"_x0000_s2050\"");
+    let (root, shapes) = plain.split_once('>').expect("VML root");
+    let shapes = shapes.strip_suffix("</xml>").expect("VML end");
+    let conditional = format!("{root}><!--[if gte vml 1]>{shapes}<![endif]--></xml>");
+    let utf8 = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>{conditional}");
+    let utf16 = |xml: &str, little_endian| {
+        let declaration = "<?xml version=\"1.0\" encoding=\"UTF-16\"?>";
+        let mut bytes = if little_endian { vec![0xff, 0xfe] } else { vec![0xfe, 0xff] };
+        bytes.extend(
+            declaration.encode_utf16().chain(xml.encode_utf16()).flat_map(|unit| if little_endian { unit.to_le_bytes() } else { unit.to_be_bytes() }),
+        );
+        bytes
+    };
+    let utf16_plain = utf16(&plain, true);
+    let first_image = png(200);
+    let second_image = png(10);
+
+    for (encoding, vml) in [
+        ("UTF-8 plain", plain.into_bytes()),
+        ("UTF-8 conditional", utf8.as_bytes().to_vec()),
+        ("UTF-8 BOM conditional", format!("\u{feff}{utf8}").into_bytes()),
+        ("UTF-16LE plain", utf16_plain),
+        ("UTF-16LE BOM conditional", utf16(&conditional, true)),
+        ("UTF-16BE BOM conditional", utf16(&conditional, false)),
+    ] {
+        let p = deckcraft_pptx::import(&deck_with_vml(&frames, &vml)).expect("import");
+        for (name, expected) in [("Object 3", &first_image), ("Object 4", &second_image)] {
+            let shape = p.slides[0].shapes.iter().find(|s| s.name == name).expect("OLE frame");
+            let ShapeKind::Opaque { preview: Some(preview), .. } = &shape.kind else {
+                panic!("{encoding}: {name} must have a passive preview");
+            };
+            let media = p.media(*preview).expect("preview media");
+            assert_eq!(media.data.as_slice(), expected.as_slice(), "{encoding}: {name} keeps its own image");
+        }
+    }
+}
+
+#[test]
 fn a_vml_preview_uses_the_packages_declared_content_type() {
     let p = snipedeck_pptx::import(&deck_with_vml_preview(
         FRAME,
-        &conditional_vml(),
+        conditional_vml(),
         "preview.dat",
         image_bytes(200, image::ImageFormat::Bmp),
         r#"<Override PartName="/ppt/media/preview.dat" ContentType="image/bmp"/>"#,
@@ -136,7 +177,7 @@ fn a_vml_preview_uses_the_packages_declared_content_type() {
 fn a_declared_type_wins_over_its_extension() {
     let p = snipedeck_pptx::import(&deck_with_vml_preview(
         FRAME,
-        &conditional_vml(),
+        conditional_vml(),
         "preview.bmp",
         image_bytes(202, image::ImageFormat::Bmp),
         r#"<Default Extension="bmp" ContentType="image/x-ms-bmp"/>"#,
@@ -153,7 +194,7 @@ fn a_declared_type_wins_over_its_extension() {
 fn a_declared_octet_stream_wins_over_its_extension() {
     let p = snipedeck_pptx::import(&deck_with_vml_preview(
         FRAME,
-        &conditional_vml(),
+        conditional_vml(),
         "preview2.png",
         png(203),
         r#"<Default Extension="png" ContentType="application/octet-stream"/>"#,
@@ -170,7 +211,7 @@ fn a_declared_octet_stream_wins_over_its_extension() {
 fn an_empty_declaration_falls_back_to_the_extension() {
     let p = snipedeck_pptx::import(&deck_with_vml_preview(
         FRAME,
-        &conditional_vml(),
+        conditional_vml(),
         "preview2.png",
         png(204),
         r#"<Override PartName="/ppt/media/preview2.png" ContentType=""/>"#,

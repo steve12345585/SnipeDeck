@@ -78,6 +78,7 @@ fn grid(
     TileGrid::<String>::new(label)
         .column_rule(ColumnRule::Exactly(1))
         .caption(CaptionPlace::None)
+        .picture_edge(PictureEdge::Framed)
         .aspect(aspect)
         .select(SelectMode::None)
         .activate(ActivateOn::Click)

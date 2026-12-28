@@ -58,7 +58,7 @@ expect '<-V>' -V
 # The Launcher's own protocol is passed through untouched, never wrapped a second time.
 expect "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$work/launcher" -- 'deck.pptx')" \
   --launch-profile nightly-v1 --profile-root "$work/launcher" -- 'deck.pptx'
-test ! -e "$profile"
+[[ ! -e "$profile" ]]
 # A profile needs a data folder: the launcher refuses instead of writing into /.
 status=0
 env -u XDG_DATA_HOME -u HOME PATH="$bin:$PATH" snipedeck-nightly deck.pptx >/dev/null 2>&1 || status=$?

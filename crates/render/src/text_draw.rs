@@ -5,7 +5,7 @@ use super::{
 };
 
 /// The prompt shown in an empty placeholder, formatted like its content would be.
-pub(crate) fn prompt_body(rctx: &Ctx, s: &Shape, kind: PhType) -> TextBody {
+pub(crate) fn prompt_body(rctx: &Ctx, s: &Shape, kind: PhType, translate: Option<&dyn Fn(&str) -> String>) -> TextBody {
     // Layout/master prompt text when the layout supplies a custom one.
     let (lp, _) = resolve::parents(rctx, s);
     let custom = lp.and_then(|l| l.ph.as_ref().filter(|p| p.has_custom_prompt).and(l.text.as_ref())).filter(|t| !t.is_empty());
@@ -19,7 +19,10 @@ pub(crate) fn prompt_body(rctx: &Ctx, s: &Shape, kind: PhType) -> TextBody {
     if txt.is_empty() || kind.is_footer_kind() {
         return TextBody::default();
     }
-    let mut t = TextBody::from_text(txt);
+    let mut t = match translate {
+        Some(translate) => TextBody::from_text(&translate(txt)),
+        None => TextBody::from_text(txt),
+    };
     if matches!(kind, PhType::Picture | PhType::Chart | PhType::Table | PhType::Media | PhType::Diagram | PhType::ClipArt) {
         t.body.anchor = Some(snipedeck_model::text::Anchor::Bottom);
         if let Some(p) = t.paragraphs.first_mut() {
@@ -134,14 +137,44 @@ pub(crate) fn desaturate_layout(layout: &mut snipedeck_text::TextLayout, state: 
                 stop.color = snipedeck_model::ColorRef::rgb(desaturate_color(ctx.color(&stop.color, None), amount));
             }
         }
+        if let Some(effects) = &mut run.effects {
+            if let Some(shadow) = &mut effects.shadow {
+                shadow.color = desaturate_color(shadow.color, amount);
+            }
+            if let Some((color, _)) = &mut effects.glow {
+                *color = desaturate_color(*color, amount);
+            }
+        }
     }
-    for deco in layout.decos.iter_mut().filter(|d| !d.behind) {
+    // The behind-text decorations are authored run highlights.
+    for deco in &mut layout.decos {
         deco.color = desaturate_color(deco.color, amount(deco.para));
     }
 }
 
 fn combined_desaturation(shape: f64, paragraph: f64) -> f64 {
     shape + (1.0 - shape) * paragraph
+}
+
+/// Paint raster list markers in their laid-out rectangles and report the ones that draw.
+pub(crate) fn draw_picture_bullets(
+    ctx: &mut RenderContext,
+    l: &deckcraft_text::TextLayout,
+    m: Affine,
+    para: impl Fn(usize) -> ParaState,
+    text_desaturation: f64,
+    mut track: impl FnMut(Affine, Rect),
+) {
+    for marker in &l.picture_bullets {
+        let ps = para(marker.para);
+        if ps.visible && ps.opacity > 0.001 {
+            let amount = combined_desaturation(text_desaturation, ps.text_desaturation);
+            let transform = m * Affine::translate(ps.offset);
+            if paint::picture_bullet(ctx, marker, transform, ps.opacity, amount) {
+                track(transform, marker.bounds);
+            }
+        }
+    }
 }
 
 /// Draw a laid-out text block with per-paragraph animation states.
@@ -157,6 +190,7 @@ pub(crate) fn draw_animated_layout(
     m: Affine,
     paras: &[(usize, ParaState)],
     text_desaturation: f64,
+    track_picture_bullet: impl FnMut(Affine, Rect),
 ) {
     let para = |i: usize| paras.iter().find(|(p, _)| *p == i).map(|(_, s)| *s).unwrap_or_default();
     let m = text_transform(m, tr, l.rotation);
@@ -173,6 +207,7 @@ pub(crate) fn draw_animated_layout(
     for d in l.decos.iter().filter(|d| d.behind) {
         deco(ctx, d);
     }
+    draw_picture_bullets(ctx, l, m, para, text_desaturation, track_picture_bullet);
     // Text shadows, then glows, under all the text.
     for pass in [TextEffect::Shadow, TextEffect::Glow] {
         for run in &l.runs {

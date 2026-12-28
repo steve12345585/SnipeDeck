@@ -9,6 +9,7 @@ description = "SnipeDeck PPTX: Office Open XML (PresentationML/DrawingML) import
 workspace = true
 
 [dependencies]
+craft-audio = { workspace = true, features = ["flac-decode"] }
 craft-pptx.workspace = true
 craft-opc.workspace = true
 craft-xml.workspace = true

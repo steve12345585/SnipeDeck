@@ -103,7 +103,7 @@ cp "$package_launcher" "$tree/snipedeck-nightly"
 chmod 755 "$tree/snipedeck-nightly"
 actual=$(PATH="$tree:$PATH" snipedeck-nightly book.pptx)
 [[ "$actual" == "$(nightly_argv; printf '<%s>\n' book.pptx)" ]] || { printf 'a PATH invocation printed:\n%s\n' "$actual" >&2; exit 1; }
-test ! -e "$profile"
+[[ ! -e "$profile" ]]
 
 # ---- a missing GUI fails closed, and so does a tree with no data folder ----
 empty="$work/empty"

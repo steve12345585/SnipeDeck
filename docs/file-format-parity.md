@@ -119,6 +119,7 @@ the round trip even though SnipeDeck doesn't model it.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-19 | trivial | Unchanged charts with series-level data-label deletion retain their workbook, style and color parts across successive PPTX saves; actual data and label edits still rebuild the chart rather than preserve stale content (#3137) |
 | 2026-11-20 | trivial | WMF scale and offset mapping records place sub-pictures in their part of the frame: craft-metafile pinned past craft-libs #1816 (#2069) |
 | 2026-11-09 | minor | PowerPoint 97–2003 `.ppt`/`.pot`/`.pps` open (import only): masters, layouts from title masters, slides, text and styles, shapes, pictures, notes. Saving asks for a new name |
 | 2026-11-07 | trivial | A slide-list entry whose relationship is missing is reported in `lostSlides` like an unreadable slide part, so the deck opens as a repaired copy; slide lists over 10,000 entries are refused with an import-limit error rather than silently truncated (#1910) |

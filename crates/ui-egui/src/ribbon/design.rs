@@ -12,6 +12,8 @@ use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::primitives::{ContentPainterCx, DocRun, DocText, FacePaint, PaintShape};
 use craft::ui::style::DataColor;
 use craft::ui::tile_grid::{CaptionPlace, PictureEdge, Tile, TileGrid, TileGroup};
+use deckcraft_color::ColorScheme;
+use deckcraft_engine::DocState;
 use egui::{Color32, CornerRadius, Rect, Ui, pos2, vec2};
 use serde_json::json;
 
@@ -24,21 +26,33 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         .iter()
         .map(|th| Box::new(move |cx: &ContentPainterCx, r| paint_theme_tile(cx, r, th)) as Box<dyn Fn(&ContentPainterCx, Rect)>)
         .collect();
-    let items: Vec<_> = names
+    let mut items: Vec<_> = names
         .iter()
         .zip(&paints)
         .enumerate()
         .map(|(i, (name, paint))| GalleryItem { key: i, label: name.clone().into(), face: GalleryFace::Paint(&**paint) })
         .collect();
-    let selected = names.iter().position(|n| *n == current);
+    let opened_paint = opened.map(|(theme, _)| move |cx: &ContentPainterCx, r: Rect| paint_theme_tile(cx, r, theme));
+    if let (Some((theme, _)), Some(paint)) = (opened, opened_paint.as_ref()) {
+        items.insert(0, GalleryItem { key: opened_key, label: opened_scheme_label(&theme.name).into(), face: GalleryFace::Paint(paint) });
+    }
+    let selected = if opened.is_some_and(|(_, current)| current) { Some(opened_key) } else { names.iter().position(|n| Some(n.as_str()) == current) };
+    let selected_in_grid = selected.and_then(|key| items.iter().position(|item| item.key == key));
+    let mut picked = None;
     row.group(RibbonGroup::new("themes", tl!("Themes"), Icon::Themes.id().into()), |ui| {
         let mut more_pick = None;
         let mut more = |ui: &mut Ui, cx: &mut BodyCx<'_>| {
-            if let Some(i) = grid_pick(ui, TileGrid::new(tl!("Themes")).card_columns(4), themes.len(), selected, |i| {
+            if let Some(i) = grid_pick(ui, TileGrid::new(tl!("Themes")).card_columns(4), items.len(), selected_in_grid, |i| {
+                let i = items[i].key;
+                if let Some((theme, _)) = opened
+                    && i == opened_key
+                {
+                    return Tile::new(opened_scheme_label(&theme.name)).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, theme));
+                }
                 let th = &themes[i];
                 Tile::new(names[i].clone()).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, th))
             }) {
-                more_pick = Some(names[i].clone());
+                more_pick = Some(items[i].key);
                 cx.request_close();
             }
         };
@@ -48,9 +62,7 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .caption(CaptionPlace::Below)
             .more(GalleryMore::Body(&mut more))
             .show(ui);
-        if let Some(name) = output.picked.and_then(|i| names.get(i).cloned()).or(more_pick) {
-            let _ = app.run("design.theme", json!({"name": name}));
-        }
+        picked = output.picked.or(more_pick);
         // PLAN: plan error: design.browseTheme requires import data; the picker command is app.browseThemeDialog.
         Button::command("app.browseThemeDialog").label(tl!("Browse for Themes…")).icon(Icon::Themes.id()).show(ui);
     });
@@ -190,6 +202,35 @@ pub(crate) fn design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
+}
+
+fn opened_scheme_label(name: &str) -> String {
+    if name.trim().is_empty() {
+        tl!("Opened presentation").to_string()
+    } else {
+        crate::i18n::fmt(tl!("{name} (opened presentation)"), &[("name", name)])
+    }
+}
+
+/// The paint key of an opened palette: it names the displayed colours, so a different
+/// document's palette is a different face. The top bit keeps it apart from built-in indexes.
+fn opened_color_key(scheme: &ColorScheme) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    scheme.colors.iter().take(10).skip(2).for_each(|color| color.hash(&mut hasher));
+    hasher.finish() | (1 << 63)
+}
+
+fn color_scheme_sample(key: u64, scheme: &ColorScheme) -> FacePaint {
+    let colors = scheme.colors;
+    FacePaint::new(key, move |cx, r| {
+        cx.with_draw(|draw| {
+            for (k, color) in colors.iter().take(10).skip(2).enumerate() {
+                let rect = Rect::from_min_size(r.min + vec2(k as f32 * 12.0, 3.0), vec2(11.0, 14.0));
+                draw.data_fill(&PaintShape::Rect(rect, CornerRadius::ZERO), DataColor::new(theme::to_color32(*color)));
+            }
+        })
+    })
 }
 
 /// Paints the document colours of a theme, with the interface's border role.

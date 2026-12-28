@@ -10,6 +10,18 @@ use snipedeck_model::Presentation;
 use super::{FilePlace, FilePurpose, FileTarget, LocatedPlace, RECENT_MAX, SlideApp, Target, UiRequest, Value, ViewMode, json, media};
 use crate::PendingFile;
 
+pub(crate) fn smaller_pdf_label() -> &'static str {
+    tl!("Smaller PDF (150 DPI)")
+}
+
+/// Keep the exporter default unless the user opted into a smaller raster.
+pub(crate) fn pdf_resolution(mut params: Value, smaller: bool) -> Value {
+    if smaller {
+        params["dpi"] = json!(150);
+    }
+    params
+}
+
 /// The operation retained until its picker answers.
 #[derive(Clone)]
 pub(crate) enum FileOperation {
@@ -65,6 +77,9 @@ struct SaveBatch {
     uid: u64,
     remaining: usize,
     outcome: SaveOutcome,
+    /// The status message of the failure `outcome` holds, so it still shows in the interface
+    /// language after the batch's later files set theirs.
+    failure: Option<crate::i18n::Message>,
     instance: Option<Arc<()>>,
     deferred: bool,
 }
@@ -301,7 +316,10 @@ impl SlideApp {
         let preview_path = match self.print_previews.create("snipedeck-print", &format!("{title} (print).pdf")) {
             Ok(path) => path,
             Err(e) => {
-                self.set_status(format!("Couldn't create a private print preview: {e}"));
+                self.set_status_message(crate::i18n::Message::Fmt(
+                    "Couldn't create a private print preview: {error}",
+                    vec![("error", e.to_string())],
+                ));
                 return false;
             }
         };
@@ -426,7 +444,7 @@ impl SlideApp {
         match result {
             Ok(()) => {
                 self.reuse_target = None;
-                self.set_status(format!("Inserted {} slides", picked.len()));
+                self.set_status_message(crate::i18n::Message::Count(picked.len() as u64, "Inserted {n} slide", "Inserted {n} slides"));
                 Ok(())
             }
             Err(e) => {
@@ -464,9 +482,20 @@ impl SlideApp {
     }
 
     fn save_as_outcome(&mut self, format: &str, instance: Option<Arc<()>>) -> SaveOutcome {
-        let Some((uid, snapshot)) = self.session.active().map(|d| (d.uid, d.doc.clone())) else {
+        let Some(uid) = self.session.active().map(|d| d.uid) else {
             return SaveOutcome::Failed("no presentation is open".into());
         };
+        let ext = if format == "pptx" { "pptx" } else { "deckcraft" };
+        let suggested = self.suggested_name(ext);
+        self.save_as_outcome_for(uid, ext, &suggested, instance)
+    }
+
+    /// Ask for a new file for the named document, even if another document is now active.
+    pub(crate) fn save_as_outcome_for(&mut self, uid: u64, format: &str, suggested: &str, instance: Option<Arc<()>>) -> SaveOutcome {
+        let Some(doc) = self.session.documents().iter().find(|doc| doc.uid == uid) else {
+            return SaveOutcome::Failed("the presentation is no longer open".into());
+        };
+        let snapshot = doc.doc.clone();
         if self.document_save_pending(uid) {
             return self.file_failure("A save of this presentation is still waiting".into());
         }
@@ -560,11 +589,16 @@ impl SlideApp {
                         self.save_as_dialog("snipedeck");
                     }
                 }
-                UiRequest::Media { action, shape, ms } => {
+                UiRequest::Media { action, shape, ms, selection } => {
                     let owner = if self.show.is_some() { media::Owner::Show } else { media::Owner::Editor };
-                    // The command resolved `shape` on the editor's slide, also while a show runs.
-                    if let Some((uid, doc, slide)) = self.session.active().map(|d| (d.uid, d.doc.clone(), d.selection.slide)) {
-                        self.media.request(uid, &doc, slide, &action, (shape, ms), owner);
+                    // The command resolved `shape` on the editor's slide when it ran, also while a
+                    // show runs; a slide or selection change after it in the same batch doesn't
+                    // move it.
+                    if let Some((uid, doc)) = self.session.active().map(|d| (d.uid, d.doc.clone())) {
+                        self.media.request(uid, &doc, selection.slide, &action, (shape, ms), owner);
+                        if owner == media::Owner::Editor {
+                            self.note_editor_media(shape, &selection);
+                        }
                     }
                 }
             }
@@ -864,8 +898,7 @@ impl SlideApp {
         };
         let snapshot = d.doc.clone();
         let mut own = d.path.clone();
-        let title = d.title();
-        let (name, format, refused) = save_target(own.as_deref(), &title);
+        let (name, format, refused) = save_target(d);
         if let Some(original) = refused {
             // A file SnipeDeck can't write (.pptm, a legacy .slidecraft …) is never written in
             // place: Save asks for a new file instead, as an untitled document's Save does.
@@ -884,7 +917,8 @@ impl SlideApp {
         if !self.host.files().browser_saves()
             && let Some(path) = own.as_ref()
         {
-            let batch = Rc::new(RefCell::new(SaveBatch { uid, remaining: 1, outcome: SaveOutcome::Saved, instance: None, deferred: false }));
+            let batch =
+                Rc::new(RefCell::new(SaveBatch { uid, remaining: 1, outcome: SaveOutcome::Saved, failure: None, instance: None, deferred: false }));
             let transfer = SaveTransfer {
                 source: SaveSource::Document(snapshot),
                 files: vec![(name, bytes)],
@@ -917,7 +951,7 @@ impl SlideApp {
         self.export_copies(format, extra, Some(instance))
     }
 
-    fn document_save_pending(&self, uid: u64) -> bool {
+    pub(crate) fn document_save_pending(&self, uid: u64) -> bool {
         self.pending_files
             .iter()
             .any(|p| matches!(&p.operation, FileOperation::Save(s) if s.source.document_snapshot().is_some() && s.batch.borrow().uid == uid))
@@ -925,6 +959,15 @@ impl SlideApp {
 
     fn file_failure(&mut self, reason: String) -> SaveOutcome {
         self.set_status(reason.clone());
+        SaveOutcome::Failed(reason)
+    }
+
+    /// A save of `name` that failed with `error`: the status bar shows the message in the interface
+    /// language, and the outcome and the control channel keep the English text (#2110).
+    fn save_failure(&mut self, name: &str, error: String) -> SaveOutcome {
+        let message = crate::i18n::Message::Fmt("Couldn't save {name}: {error}", vec![("name", name.to_owned()), ("error", error)]);
+        let reason = message.english();
+        self.set_status_message(message);
         SaveOutcome::Failed(reason)
     }
 
@@ -945,6 +988,7 @@ impl SlideApp {
             uid,
             remaining: if browser { files.len() } else { 1 },
             outcome: SaveOutcome::Saved,
+            failure: None,
             instance,
             deferred: false,
         }));
@@ -971,7 +1015,21 @@ impl SlideApp {
                 tickets.push(ticket);
             }
         } else {
-            let ticket = self.host.files().pick(request(suggested));
+            let mut request = request(suggested);
+            if source.document_snapshot().is_some()
+                && let Some(doc) = self.session.documents().iter().find(|doc| doc.uid == uid)
+                && let Some(origin) = &doc.powerpoint_source_directory
+            {
+                let directory = doc
+                    .path
+                    .as_deref()
+                    .filter(|path| presentation_save_format(path).is_some())
+                    .and_then(|path| std::path::absolute(path).ok())
+                    .and_then(|path| path.parent().map(Path::to_path_buf))
+                    .unwrap_or_else(|| origin.clone());
+                request = request.directory(directory);
+            }
+            let ticket = self.host.files().pick(request);
             self.pending_files.push(PendingFile {
                 ticket,
                 target,
@@ -1011,31 +1069,44 @@ impl SlideApp {
                 });
                 match result {
                     Ok(()) => {
-                        self.set_status(format!("Saved {}", path.display()));
+                        self.set_status_message(crate::i18n::Message::Fmt("Saved {name}", vec![("name", path.display().to_string())]));
                         SaveOutcome::Saved
                     }
-                    Err(e) => self.file_failure(format!("Couldn't save {name}: {e}")),
+                    Err(e) => self.save_failure(name, e.to_string()),
                 }
             }
             Picked::Downloaded(name) => {
-                self.set_status(format!("Downloaded {name}"));
+                self.set_status_message(crate::i18n::Message::Fmt("Downloaded {name}", vec![("name", name.to_string())]));
                 SaveOutcome::Downloaded
             }
-            Picked::Failed(e) | Picked::Unavailable(e) => self.file_failure(format!("Couldn't save {name}: {e}")),
+            Picked::Failed(e) | Picked::Unavailable(e) => self.save_failure(name, e.to_string()),
             Picked::Cancelled => SaveOutcome::Cancelled,
-            _ => self.file_failure(format!("Couldn't save {name}: the picker did not return a save result")),
+            _ => self.save_failure(name, "the picker did not return a save result".into()),
         };
         if transfer.source.document_snapshot().is_some() {
             self.save_settled(uid, outcome.clone());
+            #[cfg(not(target_arch = "wasm32"))]
+            match &outcome {
+                SaveOutcome::Failed(reason) => super::super::dialogs::save_failure::record(self, uid, reason.clone()),
+                SaveOutcome::Saved | SaveOutcome::Downloaded => super::super::dialogs::save_failure::clear(self, uid),
+                SaveOutcome::Cancelled | SaveOutcome::Pending => {}
+            }
         }
         let mut batch = transfer.batch.borrow_mut();
         batch.remaining -= 1;
+        if matches!(outcome, SaveOutcome::Failed(_)) && !matches!(batch.outcome, SaveOutcome::Failed(_)) {
+            batch.failure = self.status_message.clone();
+        }
         batch.outcome = match (&batch.outcome, &outcome) {
             (SaveOutcome::Failed(_), _) | (SaveOutcome::Cancelled, SaveOutcome::Saved | SaveOutcome::Downloaded) => batch.outcome.clone(),
             (_, SaveOutcome::Failed(_) | SaveOutcome::Cancelled) => outcome,
             (SaveOutcome::Downloaded, _) => SaveOutcome::Downloaded,
             _ => outcome,
         };
+        // The status names the failure the outcome does, not the last file's result.
+        if let Some(failure) = batch.failure.clone() {
+            self.set_status_message(failure);
+        }
         if batch.remaining == 0
             && batch.deferred
             && succeeded(&batch.outcome)

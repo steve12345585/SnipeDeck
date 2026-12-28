@@ -42,7 +42,7 @@
 <p align="center">
   <a href="https://snipebrowser.com"><b>SnipeDeck on snipebrowser.com</b></a> ·
   <a href="https://snipebrowser.com/">Snipe</a> ·
-  <a href="https://snipebrowser.com">All Crafting Apps</a>
+  <a href="https://snipebrowser.com">All Snipe Apps</a>
 </p>
 
 > [!NOTE]
@@ -60,7 +60,7 @@
   <a href="#agents-cli-and-mcp">Agents, CLI and MCP</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#downloads">Downloads</a> ·
-  <a href="#the-crafting-apps">The Crafting Apps</a> ·
+  <a href="#the-snipe-apps">The Snipe Apps</a> ·
   <a href="#license-and-credits">License</a>
 </p>
 
@@ -181,7 +181,8 @@ class, so it never reads or writes stable SnipeDeck's settings, recovery autosav
 dictionary or single window state. The Nightly app is started only by Snipe Hub
 (`--launch-profile nightly-v1 --profile-root <dir> -- <files>`); the profile root is validated and
 fenced against every stable data and install folder, so a Nightly window cannot fall back to
-stable state. Nightly is managed by the Launcher and does not self-update.
+stable state. Native Nightly is managed by the Launcher and does not self-update; Flatpak
+installations use the external software manager as described below.
 
 On Linux, the plain nightly `.tar.gz` starts through the canonical shared launcher template
 (`packaging/linux/nightly-launch.sh`, rendered from `craft-common-actions`'s
@@ -233,6 +234,8 @@ DirectX 12 shaders are compiled with FXC, which is part of Windows, so no `dxcom
 (or `"auto"`) selects wgpu's DXC handling again for troubleshooting.
 
 ### macOS
+
+Choose `aarch64` for Apple silicon or `x86_64` for Intel wherever the filename uses `<arch>`. The `universal` download runs on either Mac.
 
 | Build | File | Notes |
 |---|---|---|
@@ -302,30 +305,32 @@ FreeBSD 15.1-STABLE; older FreeBSD releases are not supported by these binaries.
 |---|---|---|
 | Static site | `snipedeck-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
 
-## The Crafting Apps
+## The Snipe Apps
 
-SnipeDeck is one of the **Crafting Apps**: free, open-source creative tools from the
+SnipeDeck is one of the **Snipe Apps**: free, open-source creative tools from the
 [Snipe](https://snipebrowser.com/) team, each written from scratch in Rust and each able to
 stand on its own.
 
-| | App | What it's for | Code | Learn more |
-|:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | Video editing, color and sound | [GitHub](https://github.com/storytold/filmcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/storytold/pdfcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Motion graphics and visual effects | [GitHub](https://github.com/storytold/effectcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Page layout and publishing | [GitHub](https://github.com/storytold/designcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Interface design and prototyping | [GitHub](https://github.com/storytold/figcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/steve12345585/SnipeDeck/main/assets/app-icon/hicolor/64x64/apps/com.snipebrowser.snipedeck.png" alt="" width="32" height="32"> | **SnipeDeck** | Presentations and slide decks | [GitHub](https://github.com/steve12345585/SnipeDeck) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://snipebrowser.com) |
-| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
+| App | What it's for | Code |
+|---|---|---|
+| **SnipePhoto** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/steve12345585/SnipePhoto) |
+| **SnipeVector** | Vector illustration | [GitHub](https://github.com/steve12345585/SnipeVector) |
+| **SnipeFilm** | Video editing, color and sound | [GitHub](https://github.com/steve12345585/SnipeFilm) |
+| **SnipeLight** | Photo library and raw development | [GitHub](https://github.com/steve12345585/SnipeLight) |
+| **SnipePDF** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/steve12345585/SnipePDF) |
+| **SnipeFX** | Motion graphics and visual effects | [GitHub](https://github.com/steve12345585/SnipeFX) |
+| **SnipeDesign** | Page layout and publishing | [GitHub](https://github.com/steve12345585/snipdesign) |
+| **SnipeFig** | Interface design and prototyping | [GitHub](https://github.com/steve12345585/snipefig) |
+| **SnipePad** | Word processing and documents | [GitHub](https://github.com/steve12345585/SnipePad) |
+| **SnipeSound** | Audio recording and editing | [GitHub](https://github.com/steve12345585/snipesound) |
+| **SnipeDeck** | Presentations and slide decks | [GitHub](https://github.com/steve12345585/SnipeDeck) |
+| **SnipeCAD** | Computer-aided design | [GitHub](https://github.com/steve12345585/snipecad) |
+| **SnipeGrid** | Spreadsheets and data | [GitHub](https://github.com/steve12345585/SnipeGrid) |
+| **SnipeTexture** | 3D texture painting | [GitHub](https://github.com/steve12345585/SnipeTexture) |
+| **SnipeMaterial** | Node-based procedural materials | [GitHub](https://github.com/steve12345585/SnipeMaterial) |
+| **SnipeMotion** | 2D vector animation | [GitHub](https://github.com/steve12345585/SnipeMotion) |
+| **Snipe Hub** | Discover and install Snipe apps | [GitHub](https://github.com/steve12345585/snipehub) |
+| **Snipe Anything** | See how any software works, then build your own | [GitHub](https://github.com/steve12345585/snipe-anything) |
 
 And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio for artists who want real control.
 
@@ -347,7 +352,7 @@ And [**Snipe**](https://snipebrowser.com/) itself, our AI image and video studio
 <p align="center">
   <a href="https://discord.gg/vs3eh5YhX"><b>discord.gg/vs3eh5YhX</b></a> ·
   <a href="https://snipebrowser.com/">snipebrowser.com</a> ·
-  <a href="https://snipebrowser.com">The Crafting Apps</a> ·
+  <a href="https://snipebrowser.com">The Snipe Apps</a> ·
   <a href="https://snipebrowser.com">SnipeDeck</a>
 </p>
 

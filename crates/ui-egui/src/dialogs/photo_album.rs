@@ -91,8 +91,9 @@ impl DisplayOrder<usize> for AlbumRows<'_> {
 
 impl ItemSource<usize> for AlbumRows<'_> {}
 
+/// A choice row whose option names are English catalog keys; `label` is already translated by the caller.
 fn choice(key: &str, label: &str, default: &str, options: &[(&str, &str)]) -> Param {
-    let options = options.iter().map(|(id, name)| ((*id).into(), Label::from((*name).to_string()))).collect();
+    let options = options.iter().map(|(id, name)| ((*id).into(), Label::from(crate::i18n::t(name).to_string()))).collect();
     Param::new(key, Label::from(label.to_string()), ParamKind::choice(options, Some(default.into())))
 }
 
