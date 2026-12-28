@@ -80,7 +80,7 @@ craft-video = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41
 craft-metafile = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34", version = "=0.1.0" }
 craft-pdf = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
 # craft-update: app-specific pretend versions apply to startup and manual checks.
-craft-update = { git = "https://github.com/steve12345585/snipe-libs", version = "=0.1.0", rev = "47f84937f876e3db6d5fba8871fdc5db77ecfe49", features = ["ui"] }
+craft-update = { git = "https://github.com/steve12345585/snipe-libs", version = "=0.1.0", rev = "fc41d85e34", features = ["ui"] }
 craft-ui = { git = "https://github.com/steve12345585/snipe-libs", rev = "fc41d85e34", version = "=0.1.0" }
 # Interface translations: lookup, fallback, plurals and system-locale matching over the craft-i18n
 # catalogs that `crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (steve12345585/Snipe-i18n,
