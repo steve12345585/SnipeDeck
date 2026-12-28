@@ -135,7 +135,7 @@ fn clip_and_rect() -> (Harness<'static, SlideApp>, ShapeId, ShapeId) {
     let mut s = Session::with_new();
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     let rect = s.execute("shape.insert", &json!({"preset": "rect", "rect": [600.0, 60.0, 120.0, 80.0]})).unwrap()["id"].as_u64().unwrap();
-    let r = s.execute("insert.audio", &json!({"name": "tone.wav", "data": deckcraft_engine::cmd::base64_encode(&wav(2.0))})).unwrap();
+    let r = s.execute("insert.audio", &json!({"name": "tone.wav", "data": snipedeck_engine::cmd::base64_encode(&wav(2.0))})).unwrap();
     let id = ShapeId(r["id"].as_u64().unwrap() as u32);
     let mut h =
         test_harness::harness_with(s, Services::default(), Harness::builder().with_size(vec2(1400.0, 900.0)).with_step_dt(1.0 / 60.0), |_| {});
@@ -202,8 +202,8 @@ fn the_bar_of_an_unselected_clip_selects_it() {
     h.state_mut()
         .session
         .edit(|doc, sel| {
-            let sh = deckcraft_model::find_shape_mut(&mut std::sync::Arc::make_mut(&mut doc.slides[sel.slide]).shapes, id).unwrap();
-            sh.xfrm = Some(deckcraft_geom::Xfrm::new(100.0, 100.0, 400.0, 100.0));
+            let sh = snipedeck_model::find_shape_mut(&mut std::sync::Arc::make_mut(&mut doc.slides[sel.slide]).shapes, id).unwrap();
+            sh.xfrm = Some(snipedeck_geom::Xfrm::new(100.0, 100.0, 400.0, 100.0));
             Ok(())
         })
         .unwrap();

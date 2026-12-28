@@ -16,7 +16,7 @@ pub fn fit_text_box(s: &mut Session, id: ShapeId) -> Result<()> {
 pub(crate) fn fit_text_box_in(s: &mut Session, id: ShapeId, selection: &Selection) -> Result<()> {
     fit_shrink_scale(s, id, selection)?;
     let st = s.doc()?;
-    let Some(sh) = deckcraft_model::find_shape(crate::shapes_of(&st.doc, selection), id).cloned() else { return Ok(()) };
+    let Some(sh) = snipedeck_model::find_shape(crate::shapes_of(&st.doc, selection), id).cloned() else { return Ok(()) };
     let Some(body) = sh.text.clone() else { return Ok(()) };
     let doc = st.doc.clone();
     let sel = selection.clone();
@@ -59,7 +59,7 @@ pub(crate) fn fit_text_box_in(s: &mut Session, id: ShapeId, selection: &Selectio
 /// left as it is, as PowerPoint draws it.
 fn fit_shrink_scale(s: &mut Session, id: ShapeId, selection: &Selection) -> Result<()> {
     let st = s.doc()?;
-    let Some(sh) = deckcraft_model::find_shape(crate::shapes_of(&st.doc, selection), id).cloned() else { return Ok(()) };
+    let Some(sh) = snipedeck_model::find_shape(crate::shapes_of(&st.doc, selection), id).cloned() else { return Ok(()) };
     let Some(body) = sh.text.clone() else { return Ok(()) };
     let Some(AutoFit::Shrink { font_scale, line_reduction }) = body.body.autofit else { return Ok(()) };
     if !(font_scale.is_none() || (font_scale == Some(1.0) && line_reduction == 0.0)) {

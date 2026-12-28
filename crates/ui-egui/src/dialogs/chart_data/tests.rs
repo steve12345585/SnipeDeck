@@ -4,9 +4,9 @@
 use craft::ui::patterns::form_dialogs::{FieldValue, HostedParamDialog};
 use craft::ui::runtime::env::WindowKey;
 use craft::ui::shell::WindowDialogs;
-use deckcraft_engine::Session;
-use deckcraft_engine::cmd::file::{loaded_file, save_bytes};
-use deckcraft_model::{Presentation, ShapeKind};
+use snipedeck_engine::Session;
+use snipedeck_engine::cmd::file::{loaded_file, save_bytes};
+use snipedeck_model::{Presentation, ShapeKind};
 use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;

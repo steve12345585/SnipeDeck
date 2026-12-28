@@ -908,7 +908,7 @@ mod tests {
     /// too; a comment on the slide stays on the slide and an anchor naming no shape is cleared.
     #[test]
     fn reused_slide_comments_stay_attached_to_the_copied_shapes() {
-        use deckcraft_model::Comment;
+        use snipedeck_model::Comment;
         let mut src = defaults::new_presentation(None);
         if let Some(sl) = src.slides.first_mut().map(Arc::make_mut) {
             sl.shapes = vec![Shape {
@@ -923,10 +923,10 @@ mod tests {
                 Comment { shape: Some(ShapeId(9999)), ..Default::default() },
             ];
         }
-        let bytes = deckcraft_format::save(&src).expect("save");
+        let bytes = snipedeck_format::save(&src).expect("save");
         let mut s = Session::with_new();
         let out =
-            s.execute("slide.reuse", &json!({"data": super::super::base64_encode(&bytes), "name": "src.deckcraft", "slides": [0]})).expect("reuse");
+            s.execute("slide.reuse", &json!({"data": super::super::base64_encode(&bytes), "name": "src.snipedeck", "slides": [0]})).expect("reuse");
         let new: Vec<SlideId> = serde_json::from_value(out.get("ids").cloned().unwrap_or_default()).expect("ids");
         let doc = &s.doc().expect("doc").doc;
         let copy = new.first().and_then(|id| doc.slide(*id)).expect("copied slide");

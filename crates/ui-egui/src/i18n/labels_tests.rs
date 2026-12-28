@@ -4,7 +4,7 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use deckcraft_engine::Session;
+use snipedeck_engine::Session;
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
 
@@ -18,7 +18,7 @@ const DE: &str = "@id\tlanguage.name\tDeutsch
 \tAccept All ({n})\tAlle annehmen ({n})
 \tNo synonyms for \"{word}\".\tKeine Synonyme für „{word}“.
 \tFit\tEinpassen
-\tDeckCraft can't find “{text}”.\tDeckCraft findet „{text}“ nicht.
+\tSnipeDeck can't find “{text}”.\tSnipeDeck findet „{text}“ nicht.
 \tMatch {n} of {total} on slide {slide}.\tTreffer {n} von {total} auf Folie {slide}.
 @plural\t{n} Column|{n} Columns\t{n} Spalte|{n} Spalten
 @plural\t{name} ({n} slide)|{name} ({n} slides)\t{name} ({n} Folie)|{name} ({n} Folien)

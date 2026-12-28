@@ -751,8 +751,8 @@ fn desaturate_grays_text_box_runs_without_recoloring_the_fill() {
 
 #[test]
 fn desaturate_grays_painted_text_shadow_glow_and_highlight() {
-    use deckcraft_model::style::{Glow, Shadow};
-    use deckcraft_model::{AnimClass, Animation};
+    use snipedeck_model::style::{Glow, Shadow};
+    use snipedeck_model::{AnimClass, Animation};
 
     let id = ShapeId(2);
     let mut text = TextBody::from_text("IIII\nIIII\nIIII");
@@ -786,7 +786,7 @@ fn desaturate_grays_painted_text_shadow_glow_and_highlight() {
         duration_ms: 500,
         ..Default::default()
     });
-    let timeline = deckcraft_anim::Timeline::new(&deck.slides[0], deck.slide_size.width, deck.slide_size.height);
+    let timeline = snipedeck_anim::Timeline::new(&deck.slides[0], deck.slide_size.width, deck.slide_size.height);
     let at_end = |id| ShapeState::from(timeline.state_at(id, None, 1.0));
     let before = render_slide(&deck, 0, &RenderOpts::default());
     let after = render_slide(&deck, 0, &RenderOpts { state: Some(&at_end), ..Default::default() });
@@ -854,7 +854,7 @@ fn morph_text_ends_match_the_slides() {
 
 #[test]
 fn morph_text_picture_bullets_crossfade_with_the_moving_text() {
-    use deckcraft_model::text::{Bullet, TextDir};
+    use snipedeck_model::text::{Bullet, TextDir};
 
     let png = |rgb| {
         let mut bytes = std::io::Cursor::new(Vec::new());
@@ -875,7 +875,7 @@ fn morph_text_picture_bullets_crossfade_with_the_moving_text() {
         let red = p.add_media("red.png", "image/png", png([255, 0, 0])).expect("red");
         let green = p.add_media("green.png", "image/png", png([0, 255, 0])).expect("green");
         let blue = p.add_media("blue.png", "image/png", png([0, 0, 255])).expect("blue");
-        let make = |id, text, x: Xfrm, markers: [Option<deckcraft_model::MediaId>; 2]| {
+        let make = |id, text, x: Xfrm, markers: [Option<snipedeck_model::MediaId>; 2]| {
             let mut shape = text_shape(id, text, x.x, x.y);
             let body = shape.text.as_mut().expect("the text box has text");
             body.body.vert = Some(dir);
@@ -1863,7 +1863,7 @@ fn wordart_arch_up_lifts_the_middle_of_the_line() {
 #[test]
 fn wordart_keeps_picture_bullets_visible_and_reports_their_paint_bounds() {
     use crate::ParaState;
-    use deckcraft_model::text::{Anchor, Bullet, Spacing};
+    use snipedeck_model::text::{Anchor, Bullet, Spacing};
     use kurbo::{Affine, Vec2};
 
     let mut deck = wordart(Some("textArchUp"), "ARCHED WORDART");
@@ -2120,7 +2120,7 @@ fn the_editor_pasteboard_draws_shapes_off_the_slide() {
 #[test]
 fn picture_bullets_extend_the_pasteboard_to_their_painted_bounds() {
     use crate::ParaState;
-    use deckcraft_model::text::{Anchor, BodyProps, Bullet, Spacing};
+    use snipedeck_model::text::{Anchor, BodyProps, Bullet, Spacing};
     use kurbo::{Affine, Vec2};
 
     let mut deck = Presentation::default();
@@ -2177,7 +2177,7 @@ fn picture_bullets_extend_the_pasteboard_to_their_painted_bounds() {
 
 #[test]
 fn table_picture_bullets_expand_the_pasteboard_only_when_painted() {
-    use deckcraft_model::text::{Bullet, Spacing};
+    use snipedeck_model::text::{Bullet, Spacing};
 
     let mut deck = Presentation::default();
     let mut marker = |name, alpha| {
@@ -2189,7 +2189,7 @@ fn table_picture_bullets_expand_the_pasteboard_only_when_painted() {
     };
     let opaque = marker("opaque.png", 255);
     let transparent = marker("transparent.png", 0);
-    let missing = deckcraft_model::MediaId(deck.alloc_id().expect("unbound media id"));
+    let missing = snipedeck_model::MediaId(deck.alloc_id().expect("unbound media id"));
     let table_shape = |bullet| {
         let mut table = Table::new(1, 1, 50.0, 80.0);
         table.style = "none".into();
@@ -3822,7 +3822,7 @@ fn an_audio_clips_own_picture_is_drawn_without_the_speaker_glyph() {
     let clip = |poster| Shape {
         id: ShapeId(600),
         xfrm: Some(Xfrm::new(100.0, 100.0, 200.0, 200.0)),
-        kind: ShapeKind::Media(deckcraft_model::MediaClip { video: false, poster, ..Default::default() }),
+        kind: ShapeKind::Media(snipedeck_model::MediaClip { video: false, poster, ..Default::default() }),
         ..Default::default()
     };
     let mut p = deck_with(vec![]);
@@ -3855,7 +3855,7 @@ fn an_audio_clip_whose_picture_cannot_be_drawn_keeps_the_speaker_glyph() {
     std::sync::Arc::make_mut(&mut p.slides[0]).shapes = vec![Shape {
         id: ShapeId(601),
         xfrm: Some(Xfrm::new(100.0, 100.0, 200.0, 200.0)),
-        kind: ShapeKind::Media(deckcraft_model::MediaClip { video: false, poster: Some(media), ..Default::default() }),
+        kind: ShapeKind::Media(snipedeck_model::MediaClip { video: false, poster: Some(media), ..Default::default() }),
         ..Default::default()
     }];
     let img = render_slide(&p, 0, &RenderOpts { scale: 1.0, ..Default::default() });

@@ -242,7 +242,7 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
             {
                 Link::new(tl!(label)).url(url).show(ui);
             }
-            Link::new(tl!("Source on GitHub")).url(deckcraft_engine::links::GITHUB).show(ui);
+            Link::new(tl!("Source on GitHub")).url(snipedeck_engine::links::GITHUB).show(ui);
         });
         Stack::new().sizing(Sizing::Content).show(ui, |ui, _| {
             Text::new(tl!("Appearance")).role(TypeRole::Heading).show(ui);

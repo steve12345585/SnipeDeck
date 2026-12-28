@@ -323,8 +323,8 @@ fn zip_text(bytes: &[u8], name: &str) -> String {
 fn audio_only_webm_saves_as_sound_alongside_webm_video() {
     use craft_opc::{Limits, Package};
     use craft_xml::Local;
-    use deckcraft_engine::Session;
-    use deckcraft_engine::cmd::{base64_decode, base64_encode};
+    use snipedeck_engine::Session;
+    use snipedeck_engine::cmd::{base64_decode, base64_encode};
     use serde_json::json;
 
     let audio: &[u8] = include_bytes!("../../../media/tests/fixtures/silence-opus.webm");

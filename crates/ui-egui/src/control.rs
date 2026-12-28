@@ -1066,7 +1066,7 @@ mod tests {
 
     #[test]
     fn show_start_rejects_disabled_presenter_without_starting_a_show() -> Result<(), Box<dyn Error>> {
-        let mut session = deckcraft_engine::Session::with_new();
+        let mut session = snipedeck_engine::Session::with_new();
         session.execute("slide.new", &json!({}))?;
         let (sender, receiver) = mpsc::channel();
         let mut harness =
@@ -1094,7 +1094,7 @@ mod tests {
     fn ui_set_keeps_the_presenter_preference_when_the_host_disables_presenter_view() -> Result<(), Box<dyn Error>> {
         let (sender, receiver) = mpsc::channel();
         let mut harness = harness_with(
-            deckcraft_engine::Session::with_new(),
+            snipedeck_engine::Session::with_new(),
             crate::Services::default(),
             egui_kittest::Harness::builder().with_size(egui::vec2(1000.0, 700.0)),
             |platform| platform.control = Some(ControlChannel::new(receiver)),

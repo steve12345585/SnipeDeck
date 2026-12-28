@@ -315,7 +315,7 @@ pub fn tile_origin(bounds: Rect, align: &str, tile: (f64, f64), offset: (f64, f6
 }
 
 /// Paint the marker and report whether it has visible image pixels.
-pub(crate) fn picture_bullet(ctx: &mut RenderContext, marker: &deckcraft_text::PictureBullet, m: Affine, alpha: f64, desaturation: f64) -> bool {
+pub(crate) fn picture_bullet(ctx: &mut RenderContext, marker: &snipedeck_text::PictureBullet, m: Affine, alpha: f64, desaturation: f64) -> bool {
     let bounds = marker.bounds;
     let want = (bounds.width().max(bounds.height()) * crate::scale_of(m)).max(1.0);
     let Some(mut pm) = images::decode_visible_marker(&marker.data, want) else { return false };
@@ -323,7 +323,7 @@ pub(crate) fn picture_bullet(ctx: &mut RenderContext, marker: &deckcraft_text::P
         // This linear colour mix works on premultiplied channels as well. Keep the original
         // alpha and cached pixels, without retaining a separate image for each animation frame.
         for pixel in std::sync::Arc::make_mut(&mut pm).data_mut() {
-            let color = deckcraft_anim::desaturate_color(Rgba::rgba(pixel.r, pixel.g, pixel.b, pixel.a), desaturation);
+            let color = snipedeck_anim::desaturate_color(Rgba::rgba(pixel.r, pixel.g, pixel.b, pixel.a), desaturation);
             (pixel.r, pixel.g, pixel.b) = (color.r, color.g, color.b);
         }
     }

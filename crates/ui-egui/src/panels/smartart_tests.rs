@@ -220,7 +220,7 @@ fn diagram_chooser_selects_a_layout_by_key_and_inserts_only_on_confirmation() {
     }
 
     let st = h.state().session.active().unwrap();
-    let (_, diagram) = deckcraft_engine::cmd::smartart::selected(st).expect("Insert creates the chosen diagram");
+    let (_, diagram) = snipedeck_engine::cmd::smartart::selected(st).expect("Insert creates the chosen diagram");
     assert_eq!(diagram.kind, "chevron");
     assert_eq!(diagram.nodes.iter().map(|node| node.text.as_str()).collect::<Vec<_>>(), ["Survey", "Build"]);
 }

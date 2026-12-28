@@ -71,7 +71,7 @@ fn open_without_colors_defaults_to_active_theme_colors() {
     let mut h = harness_with(Session::with_new(), Services::default(), Harness::builder().with_size(egui::vec2(1800.0, 1100.0)), |_| {});
     h.run_steps(2);
     let expected = scheme(&h);
-    assert!(SchemeSlot::THEME.iter().any(|&slot| expected.get(slot) != deckcraft_color::Rgba::BLACK));
+    assert!(SchemeSlot::THEME.iter().any(|&slot| expected.get(slot) != snipedeck_color::Rgba::BLACK));
     let ctx = h.ctx.clone();
     super::control(h.state_mut(), &ctx, "ui.dialog.open", &json!({"id": "themeColors"})).unwrap().unwrap();
     h.run_steps(2);
@@ -86,7 +86,7 @@ fn open_with_partial_colors_overrides_only_supplied_slots() {
     let mut h = harness_with(Session::with_new(), Services::default(), Harness::builder().with_size(egui::vec2(1800.0, 1100.0)), |_| {});
     h.run_steps(2);
     let expected = scheme(&h);
-    let override_color = deckcraft_color::Rgba::rgb(0x12, 0x34, 0x56);
+    let override_color = snipedeck_color::Rgba::rgb(0x12, 0x34, 0x56);
     assert_ne!(expected.get(SchemeSlot::Accent1), override_color);
     let ctx = h.ctx.clone();
     super::control(

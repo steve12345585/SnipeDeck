@@ -187,7 +187,7 @@ fn an_unchanged_chart_with_deleted_series_labels_keeps_all_related_parts() {
     assert_eq!(original.series[0].data_labels, Some(false), "series labels are explicitly deleted");
     assert!(!original.verbatim, "the chart is editable, not an oversized placeholder");
     for _ in 0..2 {
-        src = deckcraft_pptx::export(&deckcraft_pptx::import(&src).expect("import")).expect("export");
+        src = snipedeck_pptx::export(&snipedeck_pptx::import(&src).expect("import")).expect("export");
         let saved = parts(&src);
         unique_names(&saved);
         let chart = chart_of(&src);
@@ -213,7 +213,7 @@ fn an_unchanged_chart_with_deleted_series_labels_keeps_all_related_parts() {
 fn editing_a_chart_with_deleted_series_labels_still_writes_the_changes() {
     let src = chart_with_deleted_series_labels();
     for (value, labels) in [(Some(99.0), Some(false)), (None, Some(true)), (None, None)] {
-        let mut p = deckcraft_pptx::import(&src).expect("import");
+        let mut p = snipedeck_pptx::import(&src).expect("import");
         let slide = Arc::make_mut(&mut p.slides[0]);
         let chart = slide
             .shapes
@@ -228,7 +228,7 @@ fn editing_a_chart_with_deleted_series_labels_still_writes_the_changes() {
         }
         chart.series[0].data_labels = labels;
         let expected = chart.series.clone();
-        let saved = deckcraft_pptx::export(&p).expect("export");
+        let saved = snipedeck_pptx::export(&p).expect("export");
         let chart = chart_of(&saved);
         assert_eq!(chart.series, expected, "the edit was lost (value={value:?}, labels={labels:?})");
         let saved = parts(&saved);

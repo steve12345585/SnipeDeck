@@ -448,7 +448,7 @@ mod tests {
             assert!(s.hit_test(Point::new(200.0, 200.0), 1.0).is_none(), "{op}: the hole clicks through");
             let st = s.doc().expect("doc");
             let image =
-                deckcraft_render::render_slide(&st.doc, st.selection.slide, &deckcraft_render::RenderOpts { scale: 1.0, ..Default::default() });
+                snipedeck_render::render_slide(&st.doc, st.selection.slide, &snipedeck_render::RenderOpts { scale: 1.0, ..Default::default() });
             assert_eq!(image.pixel(200, 200), image.pixel(350, 350), "{op}: the renderer leaves the hole empty");
             assert_ne!(image.pixel(135, 135), image.pixel(350, 350), "{op}: the outer ring still paints");
         }
@@ -458,14 +458,14 @@ mod tests {
         let st = s.doc().expect("doc");
         let ring = st.shape(id).expect("ring");
         let x = ring.xfrm.expect("ring bounds");
-        let geometry = deckcraft_render::shape_geometry(ring, x.w, x.h);
+        let geometry = snipedeck_render::shape_geometry(ring, x.w, x.h);
         let [path] = geometry.paths.as_slice() else { panic!("the ring is one filled path") };
         assert!(path.even_odd);
         assert_eq!(path.path.elements().iter().filter(|el| matches!(el, PathEl::MoveTo(_))).count(), 2);
         let center = x.affine().inverse() * Point::new(200.0, 200.0);
         assert_eq!(path.path.winding(center).abs(), center_winding, "raw winding at the center");
 
-        let image = deckcraft_render::render_slide(&st.doc, st.selection.slide, &deckcraft_render::RenderOpts { scale: 1.0, ..Default::default() });
+        let image = snipedeck_render::render_slide(&st.doc, st.selection.slide, &snipedeck_render::RenderOpts { scale: 1.0, ..Default::default() });
         let background = image.pixel(350, 200);
         assert_eq!(image.pixel(200, 200), background, "the renderer leaves the hole empty");
         assert_ne!(image.pixel(135, 135), background, "the outer ring still paints");

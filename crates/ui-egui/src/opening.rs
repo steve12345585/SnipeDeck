@@ -41,7 +41,7 @@ impl SlideApp {
 
     /// Request an open and report whether the presentation is ready to show in this pass.
     pub(crate) fn request_path_open(&mut self, path: &str) -> bool {
-        let roots = deckcraft_engine::file_access::current();
+        let roots = snipedeck_engine::file_access::current();
         if roots.is_none() && self.show_exact_path_if_open(path) {
             return true;
         }
@@ -66,7 +66,7 @@ impl SlideApp {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn queue_open(&mut self, path: &str, roots: Option<std::sync::Arc<deckcraft_engine::file_access::AutomationRoots>>) {
+    fn queue_open(&mut self, path: &str, roots: Option<std::sync::Arc<snipedeck_engine::file_access::AutomationRoots>>) {
         let snapshot = document_snapshot(&self.session);
         match self.opening_jobs.submit(path, &self.host, snapshot, roots) {
             Ok(key) => self.opening = Some(Opening { path: path.to_string(), started_ms: monotonic_ms(), key }),
@@ -75,7 +75,7 @@ impl SlideApp {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn opening_scope_is_active(&self, roots: &std::sync::Arc<deckcraft_engine::file_access::AutomationRoots>) -> bool {
+    fn opening_scope_is_active(&self, roots: &std::sync::Arc<snipedeck_engine::file_access::AutomationRoots>) -> bool {
         self.control.is_some() && self.control_roots.as_ref().is_some_and(|active| std::sync::Arc::ptr_eq(active, roots))
     }
 
@@ -96,8 +96,8 @@ impl SlideApp {
     }
 
     fn show_if_open_index(&self, path: &str) -> Option<usize> {
-        let wanted = deckcraft_engine::io::same_file_key(path);
-        self.session.documents().iter().position(|d| d.path.as_deref().is_some_and(|p| deckcraft_engine::io::same_file_key(p) == wanted))
+        let wanted = snipedeck_engine::io::same_file_key(path);
+        self.session.documents().iter().position(|d| d.path.as_deref().is_some_and(|p| snipedeck_engine::io::same_file_key(p) == wanted))
     }
 
     fn activate_open_document(&mut self, i: usize, path: &str) {
@@ -209,12 +209,12 @@ enum OpenResult {
 #[cfg(not(target_arch = "wasm32"))]
 struct FinishedOpen {
     snapshot: Vec<(u64, Option<String>)>,
-    roots: Option<std::sync::Arc<deckcraft_engine::file_access::AutomationRoots>>,
+    roots: Option<std::sync::Arc<snipedeck_engine::file_access::AutomationRoots>>,
     result: Result<OpenResult, String>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn document_snapshot(session: &deckcraft_engine::Session) -> Vec<(u64, Option<String>)> {
+fn document_snapshot(session: &snipedeck_engine::Session) -> Vec<(u64, Option<String>)> {
     session.documents().iter().map(|d| (d.uid, d.path.clone())).collect()
 }
 
@@ -230,7 +230,7 @@ impl OpeningJobs {
         path: &str,
         host: &craft::host::Host,
         snapshot: Vec<(u64, Option<String>)>,
-        roots: Option<std::sync::Arc<deckcraft_engine::file_access::AutomationRoots>>,
+        roots: Option<std::sync::Arc<snipedeck_engine::file_access::AutomationRoots>>,
     ) -> Result<u64, String> {
         let key = self.next_key.checked_add(1).ok_or_else(|| "The opening attempt limit was reached".to_owned())?;
         self.next_key = key;
@@ -286,7 +286,7 @@ mod tests {
 
     fn bind_control_roots(
         h: &mut egui_kittest::Harness<'static, SlideApp>,
-        roots: Arc<deckcraft_engine::file_access::AutomationRoots>,
+        roots: Arc<snipedeck_engine::file_access::AutomationRoots>,
     ) -> std::sync::mpsc::Sender<craft::automation::control::ControlRequest> {
         let (sender, receiver) = std::sync::mpsc::channel();
         h.state_mut().control = Some(craft::automation::control::ControlChannel::new(receiver));
@@ -585,22 +585,22 @@ mod tests {
     /// A read result is retried against the current document set and reads the current path again.
     #[test]
     fn queued_open_does_not_adopt_after_document_snapshot_drift() {
-        let (path, bytes) = saved_as("snapshot-drift.deckcraft", 2);
+        let (path, bytes) = saved_as("snapshot-drift.snipedeck", 2);
         let root = std::path::PathBuf::from(&path).parent().unwrap().to_path_buf();
         std::fs::create_dir_all(&root).unwrap();
-        let roots = deckcraft_engine::file_access::AutomationRoots::new(&[root], &[]).unwrap().unwrap();
+        let roots = snipedeck_engine::file_access::AutomationRoots::new(&[root], &[]).unwrap().unwrap();
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::new(), files.clone());
         inline_jobs(&mut h);
         let _control_sender = bind_control_roots(&mut h, roots.clone());
         let before_adopts = h.state().session.journal.iter().filter(|(id, _)| id == "file.adopt").count();
-        deckcraft_engine::file_access::confine(Some(&roots), || h.state_mut().open_path_in_background(&path));
+        snipedeck_engine::file_access::confine(Some(&roots), || h.state_mut().open_path_in_background(&path));
         let started_ms = h.state().opening.as_ref().unwrap().started_ms;
         h.state_mut().run("file.new", serde_json::json!({})).unwrap();
         let before_finish = h.state().session.documents().len();
         h.state().opening_jobs.queue.run_inline(usize::MAX);
         // The retry must read the current valid bytes rather than reusing the earlier parse.
-        let (_, refreshed_bytes) = saved_as("refreshed-snapshot-drift.deckcraft", 4);
+        let (_, refreshed_bytes) = saved_as("refreshed-snapshot-drift.snipedeck", 4);
         files.write(std::path::Path::new(&path), &refreshed_bytes, craft::host::WriteIntent::Save).unwrap();
         h.run_steps(1);
         assert_eq!(h.state().session.documents().len(), before_finish);
@@ -615,14 +615,14 @@ mod tests {
     /// A stale retry retains a deny-all read scope instead of reacquiring ambient access.
     #[test]
     fn queued_retry_preserves_empty_read_roots() {
-        let (path, bytes) = saved_as("restricted-snapshot-drift.deckcraft", 2);
-        let roots = deckcraft_engine::file_access::AutomationRoots::none();
+        let (path, bytes) = saved_as("restricted-snapshot-drift.snipedeck", 2);
+        let roots = snipedeck_engine::file_access::AutomationRoots::none();
         let mut h = scripted(Session::new(), Arc::new(ScriptedFiles::new().with_file(&path, bytes)));
         inline_jobs(&mut h);
         let _control_sender = bind_control_roots(&mut h, roots.clone());
         let before_docs = h.state().session.documents().len();
         let before_adopts = h.state().session.journal.iter().filter(|(id, _)| id == "file.adopt").count();
-        deckcraft_engine::file_access::confine(Some(&roots), || h.state_mut().open_path_in_background(&path));
+        snipedeck_engine::file_access::confine(Some(&roots), || h.state_mut().open_path_in_background(&path));
         h.state_mut().run("file.new", serde_json::json!({})).unwrap();
         finish(&mut h);
         assert!(h.state().opening.is_some(), "snapshot drift queues a retry");
@@ -640,12 +640,12 @@ mod tests {
     /// Alias identity is resolved by the queued job and preserves the dirty open document.
     #[test]
     fn queued_alias_reuses_the_open_document_without_adoption() {
-        let (path, bytes) = saved_as("alias.deckcraft", 2);
+        let (path, bytes) = saved_as("alias.snipedeck", 2);
         let original = std::path::PathBuf::from(&path);
         let parent = original.parent().unwrap();
         let subdirectory = parent.join("alias-subdirectory");
-        let alias = subdirectory.join("..").join("alias.deckcraft");
-        let resolved_alias = parent.join("alias.deckcraft");
+        let alias = subdirectory.join("..").join("alias.snipedeck");
+        let resolved_alias = parent.join("alias.snipedeck");
         let _ = std::fs::remove_file(&resolved_alias);
         std::fs::create_dir_all(&subdirectory).unwrap();
         std::fs::write(&original, &bytes).unwrap();
@@ -677,11 +677,11 @@ mod tests {
     /// Closing a matched non-active document wins over a queued request to activate it.
     #[test]
     fn queued_already_open_activation_does_not_reopen_a_closed_document() {
-        let (path, bytes) = saved_as("closed-before-activation.deckcraft", 2);
+        let (path, bytes) = saved_as("closed-before-activation.snipedeck", 2);
         let original = std::path::PathBuf::from(&path);
         let parent = original.parent().unwrap();
         let subdirectory = parent.join("closed-activation-alias");
-        let alias = subdirectory.join("..").join("closed-before-activation.deckcraft");
+        let alias = subdirectory.join("..").join("closed-before-activation.snipedeck");
         std::fs::create_dir_all(&subdirectory).unwrap();
         std::fs::write(&original, &bytes).unwrap();
         let alias = alias.to_string_lossy().into_owned();

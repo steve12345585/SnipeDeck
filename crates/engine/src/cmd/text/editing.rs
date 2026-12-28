@@ -121,7 +121,7 @@ pub(super) fn inherited_aligns(s: &Session, id: ShapeId) -> [bool; 9] {
 pub(super) fn inherited_aligns_in(s: &Session, id: ShapeId, selection: &crate::Selection) -> [bool; 9] {
     let mut out = [false; 9];
     let Ok(st) = s.doc() else { return out };
-    let Some(sh) = deckcraft_model::find_shape(crate::shapes_of(&st.doc, selection), id) else { return out };
+    let Some(sh) = snipedeck_model::find_shape(crate::shapes_of(&st.doc, selection), id) else { return out };
     let Some(ctx) = ctx_for(&st.doc, selection) else { return out };
     for (lvl, set) in out.iter_mut().enumerate() {
         let para = snipedeck_model::text::Paragraph { level: lvl as u8, ..Default::default() };

@@ -250,7 +250,7 @@ mod wasm_smoke_tests {
 
     impl Drop for InstalledApi {
         fn drop(&mut self) {
-            let _ = js_sys::Reflect::delete_property(&js_sys::global(), &wasm_bindgen::JsValue::from_str("deckcraft"));
+            let _ = js_sys::Reflect::delete_property(&js_sys::global(), &wasm_bindgen::JsValue::from_str("snipedeck"));
         }
     }
 
@@ -260,9 +260,9 @@ mod wasm_smoke_tests {
         use wasm_bindgen_futures::JsFuture;
 
         let global = js_sys::global();
-        let name = JsValue::from_str("deckcraft");
+        let name = JsValue::from_str("snipedeck");
         if js_sys::Reflect::has(&global, &name)? {
-            return Err(JsValue::from_str("window.deckcraft already exists"));
+            return Err(JsValue::from_str("window.snipedeck already exists"));
         }
         let requests = super::super::api::install(egui::Context::default());
         let _installed = InstalledApi;

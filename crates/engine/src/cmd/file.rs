@@ -281,7 +281,7 @@ pub fn add_opened(s: &mut Session, name: &str, path: Option<String>, p: Presenta
 /// The source family of a presentation whose original path may be retained.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenedFileFormat {
-    DeckCraft,
+    SnipeDeck,
     OpenXml,
 }
 

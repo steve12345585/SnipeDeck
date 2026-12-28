@@ -64,10 +64,10 @@ pub(super) fn connect(s: &mut Session, p: &Value) -> Result<Value> {
             let m = to_abs * x.affine();
             let [xx, xy, yx, yy, ..] = m.as_coeffs();
             let tol = (0.01 * (xx.hypot(xy) * x.w).min(yx.hypot(yy) * x.h)).max(1.0);
-            let paths = deckcraft_render::shape_geometry(sh, x.w, x.h)
+            let paths = snipedeck_render::shape_geometry(sh, x.w, x.h)
                 .paths
                 .into_iter()
-                .filter(|sub| sub.fill != deckcraft_geom::preset::FillMode::None)
+                .filter(|sub| sub.fill != snipedeck_geom::preset::FillMode::None)
                 .map(|sub| {
                     let mut path = sub.path;
                     path.apply_affine(m);
@@ -152,18 +152,18 @@ pub(super) fn connect(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// `path` with every contour closed, as a fill draws it: an open contour has no meaningful
 /// winding.
-fn closed_contours(path: &deckcraft_geom::BezPath) -> deckcraft_geom::BezPath {
-    let mut out = deckcraft_geom::BezPath::new();
+fn closed_contours(path: &snipedeck_geom::BezPath) -> snipedeck_geom::BezPath {
+    let mut out = snipedeck_geom::BezPath::new();
     let mut open = false;
     for el in path.elements() {
         match el {
-            deckcraft_geom::PathEl::MoveTo(_) => {
+            snipedeck_geom::PathEl::MoveTo(_) => {
                 if open {
                     out.close_path();
                 }
                 open = false;
             }
-            deckcraft_geom::PathEl::ClosePath => open = false,
+            snipedeck_geom::PathEl::ClosePath => open = false,
             _ => open = true,
         }
         out.push(*el);
@@ -180,26 +180,26 @@ fn closed_contours(path: &deckcraft_geom::BezPath) -> deckcraft_geom::BezPath {
 /// rule means the segment ran through. Each path is judged on its own, as the renderer fills
 /// them, so separately filled paths of opposite winding cannot cancel; a zero-length segment, or
 /// one that only grazes an edge or a corner, crosses nothing.
-fn crosses_paths(p0: deckcraft_geom::Point, p1: deckcraft_geom::Point, paths: &[(deckcraft_geom::BezPath, bool)], tol: f64) -> bool {
-    use deckcraft_geom::KurboShape;
+fn crosses_paths(p0: snipedeck_geom::Point, p1: snipedeck_geom::Point, paths: &[(snipedeck_geom::BezPath, bool)], tol: f64) -> bool {
+    use snipedeck_geom::KurboShape;
     let d = p1 - p0;
     if d.hypot2() <= 1e-12 {
         return false;
     }
     paths.iter().any(|(path, even_odd)| {
         let path = &closed_contours(path);
-        let mut edges: Vec<(deckcraft_geom::Point, deckcraft_geom::Point)> = Vec::new();
-        let (mut start, mut last) = (deckcraft_geom::Point::ZERO, deckcraft_geom::Point::ZERO);
-        deckcraft_geom::preset_flatten(path, &mut |el| match el {
-            deckcraft_geom::PathEl::MoveTo(q) => {
+        let mut edges: Vec<(snipedeck_geom::Point, snipedeck_geom::Point)> = Vec::new();
+        let (mut start, mut last) = (snipedeck_geom::Point::ZERO, snipedeck_geom::Point::ZERO);
+        snipedeck_geom::preset_flatten(path, &mut |el| match el {
+            snipedeck_geom::PathEl::MoveTo(q) => {
                 start = q;
                 last = q;
             }
-            deckcraft_geom::PathEl::LineTo(q) => {
+            snipedeck_geom::PathEl::LineTo(q) => {
                 edges.push((last, q));
                 last = q;
             }
-            deckcraft_geom::PathEl::ClosePath => {
+            snipedeck_geom::PathEl::ClosePath => {
                 edges.push((last, start));
                 last = start;
             }
@@ -228,7 +228,7 @@ fn crosses_paths(p0: deckcraft_geom::Point, p1: deckcraft_geom::Point, paths: &[
             [0.25, 0.5, 0.75].iter().any(|f| {
                 let m = p0 + d * (w[0] + (w[1] - w[0]) * f);
                 let inside = if *even_odd { path.winding(m) % 2 != 0 } else { path.winding(m) != 0 };
-                inside && deckcraft_geom::dist_to_path(path, m) > tol
+                inside && snipedeck_geom::dist_to_path(path, m) > tol
             })
         })
     })
@@ -390,7 +390,7 @@ pub(super) fn ink_to_shape(s: &mut Session, _p: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::crosses_paths;
-    use deckcraft_geom::{BezPath, Point};
+    use snipedeck_geom::{BezPath, Point};
 
     /// A rectangle outline; `clockwise` false reverses the winding.
     fn rect(x0: f64, y0: f64, x1: f64, y1: f64, clockwise: bool) -> BezPath {

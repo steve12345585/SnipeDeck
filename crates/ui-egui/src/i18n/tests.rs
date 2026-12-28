@@ -278,7 +278,7 @@ const FR: &str = "@id\tlanguage.name\tFrançais
 ";
 
 /// A build that embeds craft-i18n (`CRAFT_I18N_DIR`, always so in CI and releases) must embed the
-/// French DeckCraft catalog and offer it: a checkout without `fr/deckcraft.tsv` fails here instead
+/// French SnipeDeck catalog and offer it: a checkout without `fr/snipedeck.tsv` fails here instead
 /// of silently dropping French. Without craft-i18n the interface is English only, which stays valid.
 /// The rows are checked for being used, not for their wording (see [`FR`] for that).
 #[test]
@@ -287,7 +287,7 @@ fn an_embedded_french_catalog_is_offered_and_used() {
         eprintln!("skipped: built without craft-i18n (CRAFT_I18N_DIR); the interface is English only");
         return;
     }
-    assert!(CRAFT_I18N.iter().any(|(code, ..)| *code == "fr"), "craft-i18n has no fr/deckcraft.tsv: French would be dropped");
+    assert!(CRAFT_I18N.iter().any(|(code, ..)| *code == "fr"), "craft-i18n has no fr/snipedeck.tsv: French would be dropped");
     let french = Lang::from_code("fr").expect("fr is embedded, so it is offered");
     for key in ["Insert", "Cancel", "New\nSlide"] {
         assert!(has(french, key), "the French catalog has no row for {key:?}");
@@ -332,7 +332,7 @@ fn an_embedded_spanish_catalog_is_offered_and_used() {
         eprintln!("skipped: built without craft-i18n (CRAFT_I18N_DIR); the interface is English only");
         return;
     }
-    assert!(CRAFT_I18N.iter().any(|(code, ..)| *code == "es"), "craft-i18n has no es/deckcraft.tsv: Spanish would be dropped");
+    assert!(CRAFT_I18N.iter().any(|(code, ..)| *code == "es"), "craft-i18n has no es/snipedeck.tsv: Spanish would be dropped");
     let spanish = Lang::from_code("es").expect("es is embedded, so it is offered");
     for key in ["Insert", "Cancel", "New\nSlide"] {
         assert!(has(spanish, key), "the Spanish catalog has no row for {key:?}");

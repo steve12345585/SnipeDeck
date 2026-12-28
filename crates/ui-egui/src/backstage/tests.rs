@@ -398,11 +398,11 @@ fn save_of_an_opened_pptm_asks_for_a_new_file_and_leaves_it_alone() {
 
 #[test]
 fn save_of_native_bytes_under_an_unsupported_name_suggests_a_native_copy() {
-    use deckcraft_engine::cmd::file::{OpenedFileFormat, loaded_file, save_bytes};
+    use snipedeck_engine::cmd::file::{OpenedFileFormat, loaded_file, save_bytes};
 
-    let original = save_bytes(&Session::with_new().doc().unwrap().doc, "deckcraft").unwrap();
+    let original = save_bytes(&Session::with_new().doc().unwrap().doc, "snipedeck").unwrap();
     let backup = Path::new("Cedar.bak");
-    let copy = Path::new("Cedar.deckcraft");
+    let copy = Path::new("Cedar.snipedeck");
     let pptx = Path::new("Explicit.pptx");
     let saved = |path: &Path| Picked::Saved { path: path.to_path_buf(), file_type: None };
     let files = Arc::new(ScriptedFiles::answering([Picked::Cancelled, saved(backup), saved(copy), saved(pptx)]).with_file(backup, original.clone()));
@@ -428,8 +428,8 @@ fn save_of_native_bytes_under_an_unsupported_name_suggests_a_native_copy() {
     let doc = h.state().session.active().unwrap();
     assert_eq!(doc.path.as_deref(), copy.to_str());
     assert!(!doc.is_dirty());
-    let reopened = loaded_file("Cedar.deckcraft", &files.file(copy).unwrap()).unwrap();
-    assert_eq!(reopened.format, Some(OpenedFileFormat::DeckCraft));
+    let reopened = loaded_file("Cedar.snipedeck", &files.file(copy).unwrap()).unwrap();
+    assert_eq!(reopened.format, Some(OpenedFileFormat::SnipeDeck));
     assert_eq!(reopened.doc.slides.len(), slides);
 
     // An explicit Save As from the original backup still honors the chosen presentation format.
@@ -943,13 +943,13 @@ fn print_slides_follow_the_settings() {
 
 #[test]
 fn imported_powerpoint_offers_its_own_folder_for_the_first_native_save() {
-    let root = std::env::temp_dir().join("deckcraft-powerpoint-origin");
+    let root = std::env::temp_dir().join("snipedeck-powerpoint-origin");
     let first_dir = root.join("First");
     let second_dir = root.join("Second");
     let output_dir = root.join("Chosen");
     let first_ppt = first_dir.join("Talk.ppt");
     let second_ppt = second_dir.join("Other.ppt");
-    let saved = output_dir.join("Renamed.deckcraft");
+    let saved = output_dir.join("Renamed.snipedeck");
     let original = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/../ppt/tests/fixtures/old-talk.pps")).to_vec();
     let answers = [
         Picked::Paths(vec![second_ppt.clone()]),
@@ -986,7 +986,7 @@ fn imported_powerpoint_offers_its_own_folder_for_the_first_native_save() {
         let request = files.requests().last().cloned().unwrap();
         assert_eq!(request.kind, PickKind::Save);
         assert_eq!(request.directory.as_deref(), Some(first_dir.as_path()), "Browse of the second document must not redirect the first");
-        assert_eq!(request.file_name.as_deref(), Some("Talk.deckcraft"));
+        assert_eq!(request.file_name.as_deref(), Some("Talk.snipedeck"));
         assert_eq!(files.file(&first_ppt), Some(original.clone()));
         assert_eq!(files.file(&saved).is_some(), expected_saved);
         if !expected_saved {
@@ -997,7 +997,7 @@ fn imported_powerpoint_offers_its_own_folder_for_the_first_native_save() {
     }
     assert_eq!(h.state().session.active().unwrap().path.as_deref(), saved.to_str());
     let written = files.file(&saved).unwrap();
-    let reopened = deckcraft_engine::cmd::file::open_presentation(saved.to_str().unwrap(), &written).unwrap();
+    let reopened = snipedeck_engine::cmd::file::open_presentation(saved.to_str().unwrap(), &written).unwrap();
     assert_eq!(reopened.slides.len(), expected_slides);
 
     h.state_mut().run("slide.new", json!({})).unwrap();
@@ -1017,7 +1017,7 @@ fn imported_powerpoint_offers_its_own_folder_for_the_first_native_save() {
     h.run_steps(3);
     let request = files.requests().last().cloned().unwrap();
     assert_eq!(request.directory.as_deref(), Some(second_dir.as_path()));
-    assert_eq!(request.file_name.as_deref(), Some("Other.deckcraft"));
+    assert_eq!(request.file_name.as_deref(), Some("Other.snipedeck"));
     assert_eq!(files.file(&second_ppt), Some(original));
     assert!(h.state().session.active().unwrap().path.is_none());
 
@@ -1031,12 +1031,12 @@ fn imported_powerpoint_offers_its_own_folder_for_the_first_native_save() {
 
 #[test]
 fn native_powerpoint_save_as_supplies_the_source_folder_only_for_powerpoint_documents() {
-    let directory = std::env::temp_dir().join("deckcraft-powerpoint-save-as-origin");
+    let directory = std::env::temp_dir().join("snipedeck-powerpoint-save-as-origin");
     let path = directory.join("Talk.pptx");
-    let standalone = directory.join("Standalone.deckcraft");
+    let standalone = directory.join("Standalone.snipedeck");
     let session = Session::with_new();
-    let original = deckcraft_engine::cmd::file::save_bytes(&session.doc().unwrap().doc, "pptx").unwrap();
-    let standalone_bytes = deckcraft_engine::cmd::file::save_bytes(&session.doc().unwrap().doc, "deckcraft").unwrap();
+    let original = snipedeck_engine::cmd::file::save_bytes(&session.doc().unwrap().doc, "pptx").unwrap();
+    let standalone_bytes = snipedeck_engine::cmd::file::save_bytes(&session.doc().unwrap().doc, "snipedeck").unwrap();
     let files = Arc::new(
         ScriptedFiles::answering([Picked::Cancelled, Picked::Cancelled]).with_file(&path, original.clone()).with_file(&standalone, standalone_bytes),
     );
@@ -1052,15 +1052,15 @@ fn native_powerpoint_save_as_supplies_the_source_folder_only_for_powerpoint_docu
     h.run_steps(3);
     let request = files.requests().last().cloned().unwrap();
     assert_eq!(request.directory.as_deref(), Some(directory.as_path()));
-    assert_eq!(request.file_name.as_deref(), Some("Talk.deckcraft"));
+    assert_eq!(request.file_name.as_deref(), Some("Talk.snipedeck"));
     assert_eq!(h.state().session.active().unwrap().path.as_deref(), path.to_str());
 
     h.state_mut().open_path(standalone.to_str().unwrap()).unwrap();
     h.key_press_modifiers(Modifiers::COMMAND | Modifiers::SHIFT, Key::S);
     h.run_steps(3);
     let request = files.requests().last().cloned().unwrap();
-    assert_eq!(request.file_name.as_deref(), Some("Standalone.deckcraft"));
-    assert!(request.directory.is_none(), "standalone DeckCraft Save As keeps the picker fallback");
+    assert_eq!(request.file_name.as_deref(), Some("Standalone.snipedeck"));
+    assert!(request.directory.is_none(), "standalone SnipeDeck Save As keeps the picker fallback");
 }
 
 #[test]
@@ -1074,5 +1074,5 @@ fn byte_only_powerpoint_open_does_not_suggest_a_native_directory() {
     h.run_steps(3);
     let request = files.requests().last().cloned().unwrap();
     assert!(request.directory.is_none(), "a byte-only browser open does not supply a local folder");
-    assert_eq!(request.file_name.as_deref(), Some("Talk.deckcraft"));
+    assert_eq!(request.file_name.as_deref(), Some("Talk.snipedeck"));
 }

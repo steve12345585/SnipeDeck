@@ -175,7 +175,7 @@ mod tests {
     #[test]
     fn rejects_unpinned_or_duplicate_writer_sources() {
         assert!(validate(&metadata()).is_ok());
-        for source in [Value::Null, json!(REGISTRY), json!("git+https://github.com/storytold/craft-libs#other")] {
+        for source in [Value::Null, json!(REGISTRY), json!("git+https://github.com/steve12345585/snipe-libs#other")] {
             let mut m = metadata();
             m["packages"][1]["source"] = source;
             assert!(validate(&m).is_err());

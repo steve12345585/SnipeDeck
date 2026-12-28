@@ -315,11 +315,11 @@ fn missing_dictionary_note_omits_paths_and_hunspell_jargon() {
     session.execute("slide.layout", &json!({"layout": "blank"})).unwrap();
     let id =
         session.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 400, 100], "text": "hello"})).unwrap()["id"].as_u64().unwrap();
-    let sid = deckcraft_model::ShapeId(id as u32);
+    let sid = snipedeck_model::ShapeId(id as u32);
     session
         .edit(|doc, _| {
             let sl = std::sync::Arc::make_mut(&mut doc.slides[0]);
-            let sh = deckcraft_model::find_shape_mut(&mut sl.shapes, sid).unwrap();
+            let sh = snipedeck_model::find_shape_mut(&mut sl.shapes, sid).unwrap();
             for r in sh.text.as_mut().unwrap().paragraphs.iter_mut().flat_map(|p| p.runs.iter_mut()) {
                 r.props.lang = Some("zz-ZZ".into());
             }

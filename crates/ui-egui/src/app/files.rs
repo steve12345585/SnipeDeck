@@ -485,7 +485,7 @@ impl SlideApp {
         let Some(uid) = self.session.active().map(|d| d.uid) else {
             return SaveOutcome::Failed("no presentation is open".into());
         };
-        let ext = if format == "pptx" { "pptx" } else { "deckcraft" };
+        let ext = if format == "pptx" { "pptx" } else { "snipedeck" };
         let suggested = self.suggested_name(ext);
         self.save_as_outcome_for(uid, ext, &suggested, instance)
     }

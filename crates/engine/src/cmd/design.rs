@@ -508,13 +508,13 @@ pub fn master_view_shown(s: &Session, which: MasterView) -> bool {
 #[cfg(test)]
 mod opened_theme_tests {
     use super::{Arc, Session, json};
-    use deckcraft_model::style::PictureFill;
-    use deckcraft_model::{Fill, Shape, ShapeId, ShapeKind, Xfrm, defaults, theme::builtin_themes};
+    use snipedeck_model::style::PictureFill;
+    use snipedeck_model::{Fill, Shape, ShapeId, ShapeKind, Xfrm, defaults, theme::builtin_themes};
 
     #[test]
     fn opened_themes_belong_to_their_masters_and_documents() {
         let mut session = Session::new();
-        let mut doc = deckcraft_model::defaults::new_presentation(None);
+        let mut doc = snipedeck_model::defaults::new_presentation(None);
         let original = doc.clone();
         let mut second =
             super::super::reuse::import_master("test", &mut doc, &original, &original.masters[0], &mut Default::default(), &mut Default::default())
@@ -668,7 +668,7 @@ mod opened_theme_tests {
     #[test]
     fn restoring_an_opened_scheme_uses_the_current_master_and_leaves_the_other_scheme_alone() {
         let mut session = Session::new();
-        let mut doc = deckcraft_model::defaults::new_presentation(None);
+        let mut doc = snipedeck_model::defaults::new_presentation(None);
         let original = doc.clone();
         let first = &original.masters[0].theme;
         let mut second =
@@ -676,7 +676,7 @@ mod opened_theme_tests {
                 .unwrap();
         second.theme.colors.name = "Imported palette".into();
         second.theme.fonts.name = "Imported fonts".into();
-        second.theme.fonts.major.scripts.push(deckcraft_model::theme::ScriptFont { script: "Arab".into(), typeface: "Test Arabic".into() });
+        second.theme.fonts.major.scripts.push(snipedeck_model::theme::ScriptFont { script: "Arab".into(), typeface: "Test Arabic".into() });
         let saved_fonts = second.theme.fonts.clone();
         doc.masters.push(Arc::new(second));
         super::super::file::add_opened(&mut session, "Schemes.pptx", None, doc);

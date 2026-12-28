@@ -593,7 +593,7 @@ fn run(args: &[String]) -> Result<(), String> {
         output_format(p)?;
     }
     if let Some(path) = save.as_deref() {
-        deckcraft_engine::cmd::file::validate_presentation_save(Some(path), None).map_err(|e| e.to_string())?;
+        snipedeck_engine::cmd::file::validate_presentation_save(Some(path), None).map_err(|e| e.to_string())?;
     }
     let mut s = Session::new();
     open(&mut s, input.as_deref(), sample)?;

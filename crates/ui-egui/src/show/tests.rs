@@ -295,8 +295,8 @@ fn silent_wav(secs: u32) -> Vec<u8> {
 
 /// Generate and import the three-slide timing control with original, synthesized silence.
 fn show_with_imported_audio_timing(with_stop: bool) -> (egui_kittest::Harness<'static, SlideApp>, ShapeId) {
-    let mut session = deckcraft_engine::Session::with_new();
-    let audio = deckcraft_engine::cmd::base64_encode(&silent_wav(3));
+    let mut session = snipedeck_engine::Session::with_new();
+    let audio = snipedeck_engine::cmd::base64_encode(&silent_wav(3));
     let inserted = session.execute("insert.audio", &json!({"name": "silence.wav", "data": audio})).unwrap();
     session
         .execute("animation.add", &json!({"effect": "play", "class": "media", "ids": [inserted["id"]], "start": "withPrevious", "duration": 3000}))
@@ -326,13 +326,13 @@ fn show_with_imported_audio_timing(with_stop: bool) -> (egui_kittest::Harness<'s
     harness.state_mut().start_show(0, true);
     harness.run_steps(2);
     assert!(harness.state().media.wait_for_audio(id), "the embedded PCM decodes");
-    assert_eq!(harness.state().media.status(id).unwrap().state, deckcraft_media::PlayState::Playing);
+    assert_eq!(harness.state().media.status(id).unwrap().state, snipedeck_media::PlayState::Playing);
     (harness, id)
 }
 
 #[test]
 fn imported_audio_timing_waits_until_playback_ends() {
-    use deckcraft_media::PlayState;
+    use snipedeck_media::PlayState;
 
     let (mut harness, id) = show_with_imported_audio_timing(false);
     let app = harness.state_mut();
@@ -861,13 +861,13 @@ fn a_slow_first_frame_does_not_use_up_the_transition() {
 
 #[test]
 fn the_timed_fade_frame_defers_entrance_and_media_until_natural_completion() {
-    use deckcraft_model::{AnimClass, Animation, MediaClip, Shape, ShapeKind, anim::AnimStart};
+    use snipedeck_model::{AnimClass, Animation, MediaClip, Shape, ShapeKind, anim::AnimStart};
 
     let mut doc = deck_with_first_animation(AnimStart::AfterPrevious);
     let sound = ShapeId(doc.alloc_id().unwrap());
     let slide = Arc::make_mut(&mut doc.slides[1]);
     let id = slide.animations[0].shape;
-    slide.transition = Some(deckcraft_model::anim::Transition { kind: "fade".into(), duration_ms: 500, ..Default::default() });
+    slide.transition = Some(snipedeck_model::anim::Transition { kind: "fade".into(), duration_ms: 500, ..Default::default() });
     slide.animations[0] = Animation {
         shape: id,
         class: AnimClass::Entrance,
@@ -888,7 +888,7 @@ fn the_timed_fade_frame_defers_entrance_and_media_until_natural_completion() {
     });
 
     let doc = Arc::new(doc);
-    let h = harness(deckcraft_engine::Session::with_new(), Services::default());
+    let h = harness(snipedeck_engine::Session::with_new(), Services::default());
     let ctx = &h.ctx;
     let media = crate::media::MediaHost::default();
     let room = vec2(96.0, 54.0) / ctx.pixels_per_point();
@@ -934,7 +934,7 @@ fn the_timed_fade_frame_defers_entrance_and_media_until_natural_completion() {
 
 #[test]
 fn a_hidden_show_keeps_the_press_deadline_before_the_first_timed_frame() {
-    use deckcraft_model::anim::{AnimStart, Transition};
+    use snipedeck_model::anim::{AnimStart, Transition};
 
     let mut doc = deck_with_first_animation(AnimStart::WithPrevious);
     Arc::make_mut(&mut doc.slides[1]).transition = Some(Transition { kind: "fade".into(), duration_ms: 500, ..Default::default() });
@@ -953,7 +953,7 @@ fn a_hidden_show_keeps_the_press_deadline_before_the_first_timed_frame() {
 
 #[test]
 fn a_bound_fade_keeps_its_deadline_when_the_show_is_hidden() {
-    use deckcraft_model::anim::{AnimStart, Transition};
+    use snipedeck_model::anim::{AnimStart, Transition};
 
     let mut doc = deck_with_first_animation(AnimStart::WithPrevious);
     Arc::make_mut(&mut doc.slides[1]).transition = Some(Transition { kind: "fade".into(), duration_ms: 500, ..Default::default() });
@@ -984,7 +984,7 @@ fn a_bound_fade_keeps_its_deadline_when_the_show_is_hidden() {
 
 #[test]
 fn a_late_drawn_fade_can_still_be_finished() {
-    use deckcraft_model::anim::{AnimStart, Transition};
+    use snipedeck_model::anim::{AnimStart, Transition};
 
     let mut doc = deck_with_first_animation(AnimStart::WithPrevious);
     Arc::make_mut(&mut doc.slides[1]).transition = Some(Transition { kind: "fade".into(), duration_ms: 500, ..Default::default() });
@@ -1004,7 +1004,7 @@ fn a_late_drawn_fade_can_still_be_finished() {
 
 #[test]
 fn a_subminimum_fade_queues_pause_once_when_the_show_becomes_visible() {
-    use deckcraft_model::{
+    use snipedeck_model::{
         AnimClass, Animation, MediaClip, Shape, ShapeKind,
         anim::{AnimStart, Transition},
     };
@@ -1177,7 +1177,7 @@ fn a_first_animation_after_or_with_previous_plays_when_the_slide_appears() {
 
 #[test]
 fn cutting_a_transition_starts_the_deferred_entrance_and_media_clock() {
-    use deckcraft_model::{AnimClass, Animation, MediaClip, Shape, ShapeKind, anim::AnimStart};
+    use snipedeck_model::{AnimClass, Animation, MediaClip, Shape, ShapeKind, anim::AnimStart};
 
     let entered = 10.0;
     let cut = 10.5;
@@ -1185,7 +1185,7 @@ fn cutting_a_transition_starts_the_deferred_entrance_and_media_clock() {
         let mut doc = deck_with_first_animation(start);
         let sound = ShapeId(doc.alloc_id().unwrap());
         let slide = std::sync::Arc::make_mut(&mut doc.slides[1]);
-        slide.transition = Some(deckcraft_model::anim::Transition { kind: "fade".into(), duration_ms: 3000, ..Default::default() });
+        slide.transition = Some(snipedeck_model::anim::Transition { kind: "fade".into(), duration_ms: 3000, ..Default::default() });
         let id = slide.animations[0].shape;
         slide.animations[0] =
             Animation { shape: id, class: AnimClass::Entrance, effect: "fade".into(), start, duration_ms: 500, delay_ms, ..Default::default() };
@@ -1887,7 +1887,7 @@ fn disabling_presenter_view_keeps_the_audience_show_available() {
     use egui_kittest::kittest::Queryable as _;
 
     let bridge = Rc::new(RefCell::new(PresenterBridge::default()));
-    let mut session = deckcraft_engine::Session::with_new();
+    let mut session = snipedeck_engine::Session::with_new();
     session.execute("slide.new", &json!({})).unwrap();
     let mut embedded = harness_with(session, Services::default(), egui_kittest::Harness::builder().with_size(vec2(1000.0, 700.0)), |_| {});
     embedded.state_mut().services.presenter = Some(Box::new(MockPresenterWindow(bridge.clone())));

@@ -19,7 +19,7 @@ fn id_targeted_shape_commands_can_edit_an_offscreen_slide_without_changing_the_v
     s.execute("edit.select", &json!({"ids": [target, source]})).unwrap();
     let group = s.execute("arrange.group", &json!({})).unwrap()["id"].as_u64().unwrap();
     let _ = group;
-    let target_id = deckcraft_model::ShapeId(target as u32);
+    let target_id = snipedeck_model::ShapeId(target as u32);
 
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     let duplicate =
@@ -28,19 +28,19 @@ fn id_targeted_shape_commands_can_edit_an_offscreen_slide_without_changing_the_v
         let st = s.doc_mut().unwrap();
         let doc = std::sync::Arc::make_mut(&mut st.doc);
         let slide = std::sync::Arc::make_mut(&mut doc.slides[1]);
-        deckcraft_model::find_shape_mut(&mut slide.shapes, deckcraft_model::ShapeId(duplicate as u32)).unwrap().id = target_id;
+        snipedeck_model::find_shape_mut(&mut slide.shapes, snipedeck_model::ShapeId(duplicate as u32)).unwrap().id = target_id;
         st.selection.shapes = vec![target_id];
     }
     let visible_before = s.doc().unwrap().selection.clone();
     let x_before = s.doc().unwrap().doc.slides[1].shapes[0].xfrm.unwrap().x;
-    let target_x_before = deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().xfrm.unwrap().x;
+    let target_x_before = snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().xfrm.unwrap().x;
 
     s.execute("shape.move", &json!({"ids": [target], "slide": 0, "dx": 10})).unwrap();
-    assert_eq!(deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().xfrm.unwrap().x, target_x_before + 10.0);
+    assert_eq!(snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().xfrm.unwrap().x, target_x_before + 10.0);
     assert_eq!(s.doc().unwrap().doc.slides[1].shapes[0].xfrm.unwrap().x, x_before);
     s.execute("shape.move", &json!({"dx": 5})).unwrap();
     assert_eq!(s.doc().unwrap().doc.slides[1].shapes[0].xfrm.unwrap().x, x_before + 5.0, "omitting slide retains current-slide behavior");
-    assert_eq!(deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().xfrm.unwrap().x, target_x_before + 10.0);
+    assert_eq!(snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().xfrm.unwrap().x, target_x_before + 10.0);
     s.execute("shape.setBounds", &json!({"ids": [target], "slide": 0, "x": 70, "y": 80, "w": 120, "h": 60})).unwrap();
     s.execute("text.set", &json!({"id": target, "slide": 0, "text": "Edited offscreen"})).unwrap();
     s.execute("shape.fill", &json!({"ids": [target], "slide": 0, "color": "#ff0000"})).unwrap();
@@ -48,22 +48,22 @@ fn id_targeted_shape_commands_can_edit_an_offscreen_slide_without_changing_the_v
     assert_eq!(s.doc().unwrap().selection, visible_before, "explicit targets do not change slide, selection, or target mode");
     assert_eq!(s.doc().unwrap().doc.slides[1].shapes[0].xfrm.unwrap().x, x_before + 5.0);
     let slide_zero = &s.doc().unwrap().doc.slides[0];
-    let target_shape = deckcraft_model::find_shape(&slide_zero.shapes, target_id).unwrap();
+    let target_shape = snipedeck_model::find_shape(&slide_zero.shapes, target_id).unwrap();
     assert_eq!(target_shape.xfrm.unwrap().x, 70.0);
     assert_eq!(target_shape.text.as_ref().unwrap().text(), "Edited offscreen");
-    assert_eq!(deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().text.as_ref().unwrap().text(), "Visible");
+    assert_eq!(snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().text.as_ref().unwrap().text(), "Visible");
 
     s.execute("format.painter", &json!({})).unwrap();
-    let before_paint_fill = deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().fill.clone();
+    let before_paint_fill = snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().fill.clone();
     s.execute("format.painterApply", &json!({"ids": [target], "slide": 0})).unwrap();
     assert_eq!(s.doc().unwrap().selection, visible_before);
     assert_eq!(
-        deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().fill,
-        deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().fill
+        snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().fill,
+        snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().fill
     );
     s.execute("edit.undo", &json!({})).unwrap();
     assert_eq!(
-        deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().fill,
+        snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap().fill,
         before_paint_fill,
         "one Undo restores only the painter operation"
     );
@@ -73,7 +73,7 @@ fn id_targeted_shape_commands_can_edit_an_offscreen_slide_without_changing_the_v
     {
         let st = s.doc_mut().unwrap();
         let doc = std::sync::Arc::make_mut(&mut st.doc);
-        deckcraft_model::find_shape_mut(&mut std::sync::Arc::make_mut(&mut doc.slides[0]).shapes, target_id).unwrap().locked = true;
+        snipedeck_model::find_shape_mut(&mut std::sync::Arc::make_mut(&mut doc.slides[0]).shapes, target_id).unwrap().locked = true;
     }
     let locked_before = serde_json::to_value(&s.doc().unwrap().doc).unwrap();
     assert!(s.execute("shape.move", &json!({"ids": [target], "slide": 0, "dx": 1})).is_err(), "locked off-screen geometry remains refused");
@@ -89,10 +89,10 @@ fn id_targeted_shape_commands_can_edit_an_offscreen_slide_without_changing_the_v
 
     s.execute("slide.notes", &json!({"index": 0, "text": "Notes remain explicitly indexed"})).unwrap();
     assert_eq!(s.doc().unwrap().selection, visible_before, "indexed notes do not switch the visible slide");
-    let reopened = deckcraft_pptx::import(&deckcraft_pptx::export(s.doc().unwrap().doc.as_ref()).unwrap()).unwrap();
-    let texts = |shapes: &[deckcraft_model::Shape]| {
+    let reopened = snipedeck_pptx::import(&snipedeck_pptx::export(s.doc().unwrap().doc.as_ref()).unwrap()).unwrap();
+    let texts = |shapes: &[snipedeck_model::Shape]| {
         let mut found = Vec::new();
-        deckcraft_model::walk(shapes, &mut |shape, _| {
+        snipedeck_model::walk(shapes, &mut |shape, _| {
             if let Some(text) = &shape.text {
                 found.push(text.text());
             }
@@ -109,18 +109,18 @@ fn offscreen_placeholder_geometry_uses_its_slide_layout() {
     let mut s = session();
     s.execute("slide.new", &json!({"layout": "titleAndContent", "title": "Agenda", "body": "First point"})).unwrap();
     let body_id = s.doc().unwrap().doc.slides[1].shapes.iter().find(|shape| shape.ph_type().is_some_and(|k| !k.is_title())).unwrap().id;
-    assert!(deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, body_id).unwrap().xfrm.is_none());
+    assert!(snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, body_id).unwrap().xfrm.is_none());
     s.execute("slide.new", &json!({"layout": "blank"})).unwrap();
     let selection = crate::Selection { slide: 1, ..s.doc().unwrap().selection.clone() };
     let original = {
         let st = s.doc().unwrap();
-        let shape = deckcraft_model::find_shape(&st.doc.slides[1].shapes, body_id).unwrap();
+        let shape = snipedeck_model::find_shape(&st.doc.slides[1].shapes, body_id).unwrap();
         cmd::xfrm_of(&st.doc, &selection, shape)
     };
     let visible = s.doc().unwrap().selection.clone();
     s.execute("shape.move", &json!({"id": body_id.0, "slide": 1, "dx": 12})).unwrap();
     let st = s.doc().unwrap();
-    let moved = deckcraft_model::find_shape(&st.doc.slides[1].shapes, body_id).unwrap().xfrm.unwrap();
+    let moved = snipedeck_model::find_shape(&st.doc.slides[1].shapes, body_id).unwrap().xfrm.unwrap();
     assert_eq!(moved.x, original.x + 12.0, "an inherited placeholder box is materialized from its own layout");
     assert_eq!(moved.y, original.y);
     assert_eq!(st.selection, visible, "editing an offscreen placeholder leaves the displayed slide and selection intact");
@@ -137,17 +137,17 @@ fn offscreen_geometry_edits_reroute_glued_connectors_without_changing_the_view()
     let connector = s.execute("shape.connect", &json!({"from": target, "to": other})).unwrap()["id"].as_u64().unwrap();
     let unrelated = s.execute("shape.connect", &json!({"from": unrelated_a, "to": unrelated_b})).unwrap()["id"].as_u64().unwrap();
     let target_id = ShapeId(target as u32);
-    let connector_shape = deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, ShapeId(connector as u32)).unwrap();
+    let connector_shape = snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, ShapeId(connector as u32)).unwrap();
     let target_endpoint = match &connector_shape.kind {
-        deckcraft_model::ShapeKind::Connector { start: Some((id, site)), .. } if *id == target_id => (0, *site),
-        deckcraft_model::ShapeKind::Connector { end: Some((id, site)), .. } if *id == target_id => (1, *site),
+        snipedeck_model::ShapeKind::Connector { start: Some((id, site)), .. } if *id == target_id => (0, *site),
+        snipedeck_model::ShapeKind::Connector { end: Some((id, site)), .. } if *id == target_id => (1, *site),
         _ => panic!("connector is not glued to the target"),
     };
-    let point_at = |ends: (deckcraft_geom::Point, deckcraft_geom::Point), index| if index == 0 { ends.0 } else { ends.1 };
+    let point_at = |ends: (snipedeck_geom::Point, snipedeck_geom::Point), index| if index == 0 { ends.0 } else { ends.1 };
     let endpoints_on = |s: &Session, id: u64, slide: usize| {
         let st = s.doc().unwrap();
         let selection = crate::Selection { slide, ..st.selection.clone() };
-        let shape = deckcraft_model::find_shape(&st.doc.slides[slide].shapes, ShapeId(id as u32)).unwrap();
+        let shape = snipedeck_model::find_shape(&st.doc.slides[slide].shapes, ShapeId(id as u32)).unwrap();
         connect::endpoints(&cmd::xfrm_of(&st.doc, &selection, shape))
     };
     let sites_on = |s: &Session, id: ShapeId, slide: usize| {
@@ -164,18 +164,18 @@ fn offscreen_geometry_edits_reroute_glued_connectors_without_changing_the_view()
         let st = s.doc_mut().unwrap();
         let doc = std::sync::Arc::make_mut(&mut st.doc);
         let visible = std::sync::Arc::make_mut(&mut doc.slides[1]);
-        deckcraft_model::find_shape_mut(&mut visible.shapes, ShapeId(duplicate as u32)).unwrap().id = target_id;
+        snipedeck_model::find_shape_mut(&mut visible.shapes, ShapeId(duplicate as u32)).unwrap().id = target_id;
         st.selection.shapes = vec![target_id];
     }
     let visible_selection = s.doc().unwrap().selection.clone();
-    let visible_x = deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().xfrm.unwrap().x;
+    let visible_x = snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().xfrm.unwrap().x;
 
     s.execute("shape.move", &json!({"id": target, "slide": 0, "dx": 20, "dy": 30})).unwrap();
     assert_eq!(s.doc().unwrap().selection, visible_selection);
-    assert_eq!(deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().xfrm.unwrap().x, visible_x);
+    assert_eq!(snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().xfrm.unwrap().x, visible_x);
     let moved_endpoints = endpoints_on(&s, connector, 0);
     assert!(
-        ((point_at(moved_endpoints, target_endpoint.0) - point_at(original_endpoints, target_endpoint.0)) - deckcraft_geom::Vec2::new(20.0, 30.0))
+        ((point_at(moved_endpoints, target_endpoint.0) - point_at(original_endpoints, target_endpoint.0)) - snipedeck_geom::Vec2::new(20.0, 30.0))
             .hypot()
             < 1e-6
     );
@@ -188,7 +188,7 @@ fn offscreen_geometry_edits_reroute_glued_connectors_without_changing_the_view()
     assert_eq!(endpoints_on(&s, connector, 0), moved_endpoints);
     assert_eq!(s.doc().unwrap().selection, visible_selection);
 
-    let target_shape = deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap();
+    let target_shape = snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[0].shapes, target_id).unwrap();
     let bounds = target_shape.xfrm.unwrap();
     s.execute(
         "shape.setBounds",
@@ -196,7 +196,7 @@ fn offscreen_geometry_edits_reroute_glued_connectors_without_changing_the_view()
     )
     .unwrap();
     assert_eq!(s.doc().unwrap().selection, visible_selection);
-    assert_eq!(deckcraft_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().xfrm.unwrap().x, visible_x);
+    assert_eq!(snipedeck_model::find_shape(&s.doc().unwrap().doc.slides[1].shapes, target_id).unwrap().xfrm.unwrap().x, visible_x);
     let bounded_endpoints = endpoints_on(&s, connector, 0);
     let expected_site = sites_on(&s, target_id, 0)[target_endpoint.1 as usize];
     assert!((point_at(bounded_endpoints, target_endpoint.0) - expected_site).hypot() < 1e-6);
@@ -1688,7 +1688,7 @@ fn escape_clears_line_end_sites_without_changing_attachments() {
     s.pointer(ev(PointerKind::Up, 700.0, 150.0)).unwrap();
     let sh = s.doc().unwrap().shape(ShapeId(line as u32)).unwrap();
     assert!(
-        matches!(sh.kind, deckcraft_model::ShapeKind::Connector { start: Some((id, _)), end: Some((to, _)) } if id.0 as u64 == a && to.0 as u64 == c)
+        matches!(sh.kind, snipedeck_model::ShapeKind::Connector { start: Some((id, _)), end: Some((to, _)) } if id.0 as u64 == a && to.0 as u64 == c)
     );
     assert_eq!(s.doc().unwrap().history.undo.len(), undo + 1);
     assert!(s.tool.sites.is_empty() && s.tool.glue.is_none());
@@ -2075,14 +2075,14 @@ fn connectors_follow_glued_shapes() {
 
 #[test]
 fn glued_bent_connector_turns_off_vertical_sites_and_survives_pptx_reopen() {
-    use deckcraft_geom::{PathEl, Point};
-    use deckcraft_model::{Shape, ShapeKind};
+    use snipedeck_geom::{PathEl, Point};
+    use snipedeck_model::{Shape, ShapeKind};
 
     let close = |point: Point, expected: Point| assert!((point - expected).hypot() < 1e-6, "{point:?} versus {expected:?}");
     let route = |shape: &Shape, start: Point, end: Point, vertical: bool| {
         let x = shape.xfrm.unwrap();
         let affine = x.affine();
-        let geo = deckcraft_render::shape_geometry(shape, x.w, x.h);
+        let geo = snipedeck_render::shape_geometry(shape, x.w, x.h);
         let points: Vec<_> = geo.paths[0]
             .path
             .elements()
@@ -2195,7 +2195,7 @@ fn rotating_glued_rectangles_reroutes_an_elbow_with_the_same_box_and_flips() {
     let (start, end) = line_ends(&s, elbow);
     assert!((start - site(a, 0)).hypot() < 1e-6);
     assert!((end - site(b, 2)).hypot() < 1e-6);
-    let deckcraft_model::ShapeKind::Connector { start, end } = &shape.kind else { panic!("expected a glued elbow") };
+    let snipedeck_model::ShapeKind::Connector { start, end } = &shape.kind else { panic!("expected a glued elbow") };
     assert_eq!(*start, Some((ShapeId(a as u32), 0)));
     assert_eq!(*end, Some((ShapeId(b as u32), 2)));
 }
@@ -2221,8 +2221,8 @@ fn a_vertical_elbow_keeps_its_frame_when_its_middle_leg_passes_an_end() {
     s.execute("shape.move", &json!({"ids": [b], "dx": 30, "dy": 20})).unwrap();
     assert!((s.doc().unwrap().shape(id).unwrap().xfrm.unwrap().rot - 90.0).abs() < 1e-6);
     let (start, end) = line_ends(&s, elbow);
-    assert!((start - deckcraft_geom::Point::new(300.0, 160.0)).hypot() < 1e-6);
-    assert!((end - deckcraft_geom::Point::new(650.0, 320.0)).hypot() < 1e-6);
+    assert!((start - snipedeck_geom::Point::new(300.0, 160.0)).hypot() < 1e-6);
+    assert!((end - snipedeck_geom::Point::new(650.0, 320.0)).hypot() < 1e-6);
 }
 
 #[test]
@@ -2240,8 +2240,8 @@ fn regluing_a_vertical_elbow_with_its_middle_leg_past_an_end_keeps_it_vertical()
     let x = s.doc().unwrap().shape(ShapeId(elbow as u32)).unwrap().xfrm.unwrap();
     assert!((x.rot - 90.0).abs() < 1e-6);
     let (start, end) = line_ends(&s, elbow);
-    assert!((start - deckcraft_geom::Point::new(300.0, 160.0)).hypot() < 1e-6);
-    assert!((end - deckcraft_geom::Point::new(200.0, 400.0)).hypot() < 1e-6);
+    assert!((start - snipedeck_geom::Point::new(300.0, 160.0)).hypot() < 1e-6);
+    assert!((end - snipedeck_geom::Point::new(200.0, 400.0)).hypot() < 1e-6);
 }
 
 #[test]
@@ -2288,7 +2288,7 @@ fn deleting_one_glued_target_keeps_a_stationary_elbow_until_the_other_moves() {
         let shape = s.doc().unwrap().shape(id).unwrap();
         assert_eq!(shape.xfrm, before.xfrm);
         assert_eq!(shape.geom, before.geom);
-        let deckcraft_model::ShapeKind::Connector { start, end } = &shape.kind else { panic!("expected a glued elbow") };
+        let snipedeck_model::ShapeKind::Connector { start, end } = &shape.kind else { panic!("expected a glued elbow") };
         assert_eq!(*start, None);
         assert_eq!(*end, Some((ShapeId(b as u32), 0)));
     };
@@ -2299,7 +2299,7 @@ fn deleting_one_glued_target_keeps_a_stationary_elbow_until_the_other_moves() {
     s.execute("shape.move", &json!({"ids": [b], "dx": 30, "dy": 20})).unwrap();
     let (now_start, now_end) = line_ends(&s, elbow);
     assert!((now_start - start).hypot() < 1e-6);
-    assert!(((now_end - end) - deckcraft_geom::Vec2::new(30.0, 20.0)).hypot() < 1e-6);
+    assert!(((now_end - end) - snipedeck_geom::Vec2::new(30.0, 20.0)).hypot() < 1e-6);
 }
 
 #[test]
@@ -2591,7 +2591,7 @@ fn table_cell_range_ends_when_its_table_is_no_longer_selected() {
     assert_eq!(s.doc().unwrap().selection.cells, None);
     let inserted = s.execute("insert.table", &json!({"rows": 1, "cols": 1})).unwrap();
     s.execute("table.style", &json!({"style": "grid"})).unwrap();
-    let id = deckcraft_model::ShapeId(inserted["id"].as_u64().unwrap() as u32);
+    let id = snipedeck_model::ShapeId(inserted["id"].as_u64().unwrap() as u32);
     assert_eq!(table_of(&s, id).style, "grid");
     s.execute("edit.undo", &json!({})).unwrap();
     assert_ne!(table_of(&s, id).style, "grid");
@@ -2601,7 +2601,7 @@ fn table_cell_range_ends_when_its_table_is_no_longer_selected() {
 
 #[test]
 fn named_table_cell_formatting_ignores_another_tables_range_or_caret() {
-    use deckcraft_model::text::{Align, Anchor};
+    use snipedeck_model::text::{Align, Anchor};
     for caret in [false, true] {
         let mut s = session();
         // A real soft wrap gives Line End an upstream affinity; a short final line does not.
@@ -2627,7 +2627,7 @@ fn named_table_cell_formatting_ignores_another_tables_range_or_caret() {
         let t = table_of(&s, target);
         for row in &t.rows {
             for cell in &row.cells {
-                assert!(matches!(cell.fill, Some(deckcraft_model::Fill::None)));
+                assert!(matches!(cell.fill, Some(snipedeck_model::Fill::None)));
                 assert_eq!(cell.margins.unwrap()[0], 21.0);
                 assert_eq!(cell.anchor, Some(Anchor::Bottom));
                 assert!(cell.text.paragraphs.iter().all(|p| p.props.align == Some(Align::Center)));
@@ -2999,10 +2999,10 @@ fn column_width_can_keep_the_table_width() {
 fn rotated_tables_hit_the_cell_under_the_pointer() {
     let mut s = session();
     let id = table_at(&mut s, &[100.0, 100.0], json!([["a", "b"], ["c", "d"]]));
-    // `shape.rotate` refuses a table; a .deckcraft file saved earlier may still hold a rotated one.
+    // `shape.rotate` refuses a table; a .snipedeck file saved earlier may still hold a rotated one.
     s.edit(|doc, _| {
         let slide = std::sync::Arc::make_mut(&mut doc.slides[0]);
-        deckcraft_model::find_shape_mut(&mut slide.shapes, id).unwrap().xfrm.as_mut().unwrap().rot = 90.0;
+        snipedeck_model::find_shape_mut(&mut slide.shapes, id).unwrap().xfrm.as_mut().unwrap().rot = 90.0;
         Ok(())
     })
     .unwrap();
@@ -5786,7 +5786,7 @@ fn a_png_export_records_the_slide_resolution() {
 #[test]
 fn a_picture_export_adds_the_formats_extension_when_the_path_has_none() {
     let mut s = session();
-    let dir = std::env::temp_dir().join(format!("deckcraft-no-ext-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipedeck-no-ext-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for (name, format, ext) in [("slide", "png", "png"), ("picture", "jpeg", "jpeg"), ("clip", "jpg", "jpg"), ("dot.", "png", "png")] {
         let answer = s.execute("file.export", &json!({"path": dir.join(name).to_str().unwrap(), "format": format, "scale": 0.1})).unwrap();
@@ -6953,7 +6953,7 @@ fn a_long_ink_stroke_is_extended_in_place_and_capped() {
 
 #[test]
 fn double_clicking_a_capped_freeform_keeps_its_vertices() {
-    use deckcraft_geom::Point;
+    use snipedeck_geom::Point;
 
     let mut s = session();
     let before = s.doc().unwrap().shapes().len();
@@ -9133,19 +9133,19 @@ fn slide_master_view_rejects_invalid_indices() {
 
 #[test]
 fn presentation_save_refuses_export_destinations_without_losing_unsaved_work() {
-    let dir = std::env::temp_dir().join(format!("deckcraft-save-policy-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipedeck-save-policy-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::with_new();
     s.recovery_dir = Some(dir.join("recovery"));
-    let original = dir.join("original.deckcraft").to_string_lossy().into_owned();
+    let original = dir.join("original.snipedeck").to_string_lossy().into_owned();
     s.execute("file.saveAs", &json!({"path": original})).unwrap();
     s.execute("slide.notes", &json!({"text": "Only the editable copy keeps these notes"})).unwrap();
     s.execute("file.recovery.save", &json!({})).unwrap();
     let st = s.doc().unwrap();
     let (doc, baseline, path, undo, redo) =
         (st.doc.clone(), serde_json::to_value(&st.saved_doc).unwrap(), st.path.clone(), st.history.undo.len(), st.history.redo.len());
-    let checkpoint = s.recovery_dir.as_ref().unwrap().join(format!("{}.deckcraft", st.uid));
+    let checkpoint = s.recovery_dir.as_ref().unwrap().join(format!("{}.snipedeck", st.uid));
     let checkpoint_bytes = std::fs::read(&checkpoint).unwrap();
     for command in ["file.save", "file.saveAs", "file.saveTemplate"] {
         for extension in ["txt", "md", "rtf", "pdf", "gif", "png", "jpg", "jpeg"] {
@@ -9190,7 +9190,7 @@ fn presentation_save_refuses_export_destinations_without_losing_unsaved_work() {
 
 #[test]
 fn refused_presentation_saves_preserve_ime_until_an_accepted_save() {
-    let dir = std::env::temp_dir().join(format!("deckcraft-save-ime-policy-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipedeck-save-ime-policy-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for command in ["file.save", "file.saveAs", "file.saveTemplate"] {
         let mut s = session();
@@ -9220,14 +9220,14 @@ fn refused_presentation_saves_preserve_ime_until_an_accepted_save() {
             assert_eq!(s.doc().unwrap().history.undo.len(), undo);
             assert_eq!(s.composition_settles(), settles);
         }
-        let path = dir.join(format!("{}.deckcraft", command.replace('.', "-")));
+        let path = dir.join(format!("{}.snipedeck", command.replace('.', "-")));
         s.execute(command, &json!({"path": path.to_string_lossy()})).unwrap();
         let st = s.doc().unwrap();
         assert!(st.composition.is_none());
         assert_eq!(st.history.undo.len(), undo + 1);
         assert!(s.composition_settles() > settles);
         assert!(!st.is_dirty());
-        let saved = deckcraft_format::load(&std::fs::read(path).unwrap()).unwrap();
+        let saved = snipedeck_format::load(&std::fs::read(path).unwrap()).unwrap();
         assert_eq!(saved.slides[0].shapes[0].text.as_ref().unwrap().text(), "한글");
         s.execute("edit.undo", &json!({})).unwrap();
         assert_eq!(title_text(&s), "");
@@ -9237,7 +9237,7 @@ fn refused_presentation_saves_preserve_ime_until_an_accepted_save() {
 
 #[test]
 fn saving_an_imported_outline_does_not_overwrite_it_or_clear_changes() {
-    let dir = std::env::temp_dir().join(format!("deckcraft-import-save-policy-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("snipedeck-import-save-policy-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     for extension in ["txt", "md", "rtf"] {
@@ -9801,9 +9801,9 @@ fn editor_replacements_report_autocorrection_and_cancel_only_the_open_session() 
 }
 
 fn smartart_child_ids(s: &Session, id: &Value) -> Vec<u32> {
-    let gid = deckcraft_model::ShapeId(id.as_u64().expect("diagram group id") as u32);
+    let gid = snipedeck_model::ShapeId(id.as_u64().expect("diagram group id") as u32);
     let g = s.doc().unwrap().shape(gid).expect("diagram group");
-    let deckcraft_model::ShapeKind::Group { children, .. } = &g.kind else { panic!("group") };
+    let snipedeck_model::ShapeKind::Group { children, .. } = &g.kind else { panic!("group") };
     children.iter().map(|c| c.id.0).collect()
 }
 

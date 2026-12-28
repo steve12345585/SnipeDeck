@@ -99,7 +99,7 @@ pub(crate) fn smartart_gallery(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<
 }
 
 pub(crate) fn diagram_layout_selection(kind: &str) -> Selection<&'static str> {
-    deckcraft_engine::cmd::smartart::LAYOUTS.iter().find(|(key, _)| *key == kind).map_or_else(Selection::default, |(key, _)| Selection::single(*key))
+    snipedeck_engine::cmd::smartart::LAYOUTS.iter().find(|(key, _)| *key == kind).map_or_else(Selection::default, |(key, _)| Selection::single(*key))
 }
 
 /// The shared layout tiles. The caller decides whether selecting a layout edits a document or a form.
@@ -110,7 +110,7 @@ pub(crate) fn diagram_layout_tiles(
     selection: Bind<'_, Selection<&'static str>>,
     max_rows: u16,
 ) -> TileGridOutput<&'static str> {
-    use deckcraft_engine::cmd::smartart::{LAYOUTS, category};
+    use snipedeck_engine::cmd::smartart::{LAYOUTS, category};
     let thumbs = thumbnails(ui.ctx());
     let mut layouts = Vec::new();
     let mut groups = Vec::new();

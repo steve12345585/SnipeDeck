@@ -21,12 +21,12 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     name: "SnipeDeck",
     tagline: "Presentations and slide shows",
     repo: "steve12345585/SnipeDeck",
-    former_ids: &["deckcraft"],
-    former_names: &["DeckCraft"],
+    former_ids: &["snipedeck"],
+    former_names: &["SnipeDeck"],
     developer: "Snipe Group Limited",
     bundle_id_override: Some("com.snipebrowser.snipedeck"),
 
-    ..craft::update::suite::DECKCRAFT
+    ..craft::update::suite::SNIPEDECK
 };
 
 /// Agents in the open window through the Snipe Hub's switch (desktop).
@@ -221,7 +221,7 @@ pub struct SlideApp {
     /// Shape Outline's last command colour, initially Text 1.
     pub last_outline: Value,
     /// The last colour picked from Font Color's menu, which its button applies again; `None` until one is picked.
-    pub last_font_color: Option<deckcraft_model::ColorRef>,
+    pub last_font_color: Option<snipedeck_model::ColorRef>,
     /// Table border pen parameters for `table.borders`.
     pub table_pen: Value,
     /// The open presentations and their engine state.
@@ -270,7 +270,7 @@ pub struct SlideApp {
     /// For each clip playing in the editor: the play that started it, the editor's slide when it
     /// started, and its selected shapes (those it started with, then advanced each tick it plays
     /// on). Leaving that slide, or a selection change that leaves the clip out, stops it.
-    media_seen: HashMap<deckcraft_model::ShapeId, (u64, Option<deckcraft_model::SlideId>, Vec<deckcraft_model::ShapeId>)>,
+    media_seen: HashMap<snipedeck_model::ShapeId, (u64, Option<snipedeck_model::SlideId>, Vec<snipedeck_model::ShapeId>)>,
     #[cfg(not(target_arch = "wasm32"))]
     print_previews: craft::platform::temp::TempFiles,
     #[cfg(not(target_arch = "wasm32"))]

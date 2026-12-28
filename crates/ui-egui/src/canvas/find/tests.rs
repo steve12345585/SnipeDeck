@@ -1,5 +1,5 @@
 use craft::ui::runtime::env::Env;
-use deckcraft_engine::Session;
+use snipedeck_engine::Session;
 use egui::accesskit::Role;
 use egui::{Color32, Event, Key, Rect, Shape};
 use egui_kittest::Harness;
@@ -87,10 +87,10 @@ fn find_moves_the_canvas_highlight_and_close_removes_it() {
 
 #[test]
 fn find_uses_wrapped_geometry_and_abstains_for_displayed_fields() {
-    use deckcraft_geom::Xfrm;
-    use deckcraft_model::text::{Run, RunKind, TextBody};
-    use deckcraft_model::{Shape, ShapeId};
-    use deckcraft_text::Pos;
+    use snipedeck_geom::Xfrm;
+    use snipedeck_model::text::{Run, RunKind, TextBody};
+    use snipedeck_model::{Shape, ShapeId};
+    use snipedeck_text::Pos;
 
     let mut session = Session::with_new();
     session.execute("slide.new", &json!({"layout": "blank"})).unwrap();
@@ -101,7 +101,7 @@ fn find_uses_wrapped_geometry_and_abstains_for_displayed_fields() {
     let mut body = TextBody::from_text("Juniper Juniper Juniper");
     body.body.wrap = Some(true);
     slide.shapes.push(Shape { id, xfrm: Some(Xfrm { w: 85.0, h: 180.0, ..Default::default() }), text: Some(body), ..Default::default() });
-    let mut target = deckcraft_engine::TextSel { shape: id, anchor: (0, 0), caret: (0, 23), cell: None, notes: false, line_end: None };
+    let mut target = snipedeck_engine::TextSel { shape: id, anchor: (0, 0), caret: (0, 23), cell: None, notes: false, line_end: None };
     let (layout, _) = super::find_frame(state, &target).unwrap();
     let rects = layout.selection_rects(Pos { para: 0, ch: 0 }, Pos { para: 0, ch: 23 });
     assert!(rects.len() > 1 && rects.last().unwrap().y0 > rects[0].y0);

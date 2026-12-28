@@ -570,7 +570,7 @@ pub(crate) fn edit_geometry(s: &mut Session, p: &Value, cmd: &str, f: impl Fn(&m
     let st = s.doc()?;
     let shapes = current_shapes(&st.doc, &target);
     let free: Vec<u32> =
-        ids.iter().filter(|id| !shapes.and_then(|v| deckcraft_model::find_shape(v, **id)).is_some_and(|x| x.locked)).map(|id| id.0).collect();
+        ids.iter().filter(|id| !shapes.and_then(|v| snipedeck_model::find_shape(v, **id)).is_some_and(|x| x.locked)).map(|id| id.0).collect();
     if !ids.is_empty() && free.is_empty() {
         return Err(bad(cmd, "the object is locked"));
     }

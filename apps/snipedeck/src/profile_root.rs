@@ -8,7 +8,7 @@ use craft_nightly::AppProfileSpec;
 /// Canonical application identifier for SnipeDeck nightly profile isolation.
 pub const APP_ID: &str = "snipedeck";
 
-const STABLE_DIR_NAMES: &[&str] = &["SnipeDeck", "snipedeck", "DeckCraft", "deckcraft"];
+const STABLE_DIR_NAMES: &[&str] = &["SnipeDeck", "snipedeck", "SnipeDeck", "snipedeck"];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["Recovery", "Dictionaries", crate::LOG_DIR];
 
 /// Builds SnipeDeck's [`AppProfileSpec`] for `craft-nightly`, preserving SnipeDeck's exact
@@ -60,25 +60,25 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
     }
     #[cfg(target_os = "macos")]
     {
-        let mut roots = vec![PathBuf::from("/Applications/SnipeDeck.app"), PathBuf::from("/Applications/DeckCraft.app")];
+        let mut roots = vec![PathBuf::from("/Applications/SnipeDeck.app"), PathBuf::from("/Applications/SnipeDeck.app")];
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
             roots.push(library.join("Preferences/com.snipebrowser.snipedeck.plist"));
-            roots.push(library.join("Preferences/ai.storyteller.deckcraft.plist"));
+            roots.push(library.join("Preferences/com.snipebrowser.snipedeck.plist"));
             roots.push(library.join("Saved Application State/com.snipebrowser.snipedeck.savedState"));
-            roots.push(library.join("Saved Application State/ai.storyteller.deckcraft.savedState"));
+            roots.push(library.join("Saved Application State/com.snipebrowser.snipedeck.savedState"));
             roots.push(home.join("Applications/SnipeDeck.app"));
-            roots.push(home.join("Applications/DeckCraft.app"));
+            roots.push(home.join("Applications/SnipeDeck.app"));
         }
         roots
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        let mut roots = vec![PathBuf::from("/usr/bin/snipedeck"), PathBuf::from("/usr/local/bin/snipedeck"), PathBuf::from("/opt/snipedeck"), PathBuf::from("/opt/deckcraft")];
+        let mut roots = vec![PathBuf::from("/usr/bin/snipedeck"), PathBuf::from("/usr/local/bin/snipedeck"), PathBuf::from("/opt/snipedeck"), PathBuf::from("/opt/snipedeck")];
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(&env, "HOME") {
             roots.push(home.join(".var/app/com.snipebrowser.snipedeck"));
-            roots.push(home.join(".var/app/ai.storyteller.deckcraft"));
+            roots.push(home.join(".var/app/com.snipebrowser.snipedeck"));
         }
         roots
     }

@@ -159,7 +159,7 @@ fn combined_desaturation(shape: f64, paragraph: f64) -> f64 {
 /// Paint raster list markers in their laid-out rectangles and report the ones that draw.
 pub(crate) fn draw_picture_bullets(
     ctx: &mut RenderContext,
-    l: &deckcraft_text::TextLayout,
+    l: &snipedeck_text::TextLayout,
     m: Affine,
     para: impl Fn(usize) -> ParaState,
     text_desaturation: f64,

@@ -67,7 +67,7 @@ mod tests {
     use crate::{Services, SlideApp};
 
     fn about(hide_community: bool) -> egui_kittest::Harness<'static, SlideApp> {
-        let mut harness = crate::test_harness::harness(deckcraft_engine::Session::with_new(), Services::default());
+        let mut harness = crate::test_harness::harness(snipedeck_engine::Session::with_new(), Services::default());
         if hide_community {
             harness.state_mut().hide_about_community_link();
         }
@@ -80,12 +80,12 @@ mod tests {
     fn embedded_about_hides_only_the_community_link() {
         let normal = about(false);
         assert!(normal.query_by_label("Join our community on Discord").is_some());
-        assert!(normal.query_by_label("getartcraft.com/apps/deckcraft").is_some());
+        assert!(normal.query_by_label("snipebrowser.com/apps/snipedeck").is_some());
         assert!(normal.query_by_label("Source on GitHub").is_some());
 
         let embedded = about(true);
         assert!(embedded.query_by_label("Join our community on Discord").is_none());
-        assert!(embedded.query_by_label("getartcraft.com/apps/deckcraft").is_some());
+        assert!(embedded.query_by_label("snipebrowser.com/apps/snipedeck").is_some());
         assert!(embedded.query_by_label("Source on GitHub").is_some());
     }
 }

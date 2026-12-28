@@ -59,7 +59,7 @@ fn render_and_settled_screenshot_write_copies_to_the_page() {
         let files = Arc::new(RecordingFiles { inner: ScriptedFiles::new().failing_writes("refused.png"), page, writes: Mutex::new(Vec::new()) });
         let (sender, receiver) = mpsc::channel();
         let mut h = crate::test_harness::harness_with(
-            deckcraft_engine::Session::with_new(),
+            snipedeck_engine::Session::with_new(),
             crate::Services::default(),
             egui_kittest::Harness::builder(),
             |platform| {

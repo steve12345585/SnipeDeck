@@ -945,7 +945,7 @@ fn clamp_selection(st: &mut DocState) {
         _ => {}
     }
     if let Some((id, ..)) = st.selection.cells
-        && (st.selection.shapes != [id] || !matches!(st.shape(id).map(|sh| &sh.kind), Some(deckcraft_model::ShapeKind::Table(_))))
+        && (st.selection.shapes != [id] || !matches!(st.shape(id).map(|sh| &sh.kind), Some(snipedeck_model::ShapeKind::Table(_))))
     {
         st.selection.cells = None;
     }

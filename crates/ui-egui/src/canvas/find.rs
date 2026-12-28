@@ -3,13 +3,13 @@
 use craft::behavior::geometry::quad::BoxState;
 use craft::ui::canvas::CanvasSpace;
 use craft::ui::primitives::{PaintShape, StrokeWidth};
-use deckcraft_engine::cmd::{text, xfrm_of};
-use deckcraft_engine::{DocState, TextSel};
-use deckcraft_geom::Affine;
-use deckcraft_model::resolve::{self, Ctx};
-use deckcraft_model::text::{RunKind, TextBody};
-use deckcraft_model::{ShapeKind, Table};
-use deckcraft_text::{Pos, TextLayout};
+use snipedeck_engine::cmd::{text, xfrm_of};
+use snipedeck_engine::{DocState, TextSel};
+use snipedeck_geom::Affine;
+use snipedeck_model::resolve::{self, Ctx};
+use snipedeck_model::text::{RunKind, TextBody};
+use snipedeck_model::{ShapeKind, Table};
+use snipedeck_text::{Pos, TextLayout};
 use egui::Ui;
 
 use crate::SlideApp;
@@ -40,7 +40,7 @@ fn find_frame(state: &DocState, target: &TextSel) -> Option<(TextLayout, Affine)
         (ShapeKind::Shape, None) => {
             let ctx = Ctx::for_slide(&state.doc, state.current_slide()?)?;
             let x = xfrm_of(&state.doc, &state.selection, shape);
-            if !x.is_finite() || resolve::body(&ctx, shape).warp.is_some() || deckcraft_render::camera_turn(&ctx, shape, x.w, x.h).is_some() {
+            if !x.is_finite() || resolve::body(&ctx, shape).warp.is_some() || snipedeck_render::camera_turn(&ctx, shape, x.w, x.h).is_some() {
                 return None;
             }
         }

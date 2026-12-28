@@ -341,7 +341,7 @@ Detail in [localization-parity.md](localization-parity.md).
 - **English, German, French and Spanish only** (#15, #30; Ukrainian PR #34 open). The interface
   reads the shared craft-i18n catalogs and follows the system language; German covers the ribbon,
   menus, palette, status bar, File tab, dialogs and panes, French (#1492) much of the same, not yet
-  native-reviewed, and Spanish (#2607) about as much, with its DeckCraft rows (not the shared rows) native-reviewed.
+  native-reviewed, and Spanish (#2607) about as much, with its SnipeDeck rows (not the shared rows) native-reviewed.
   PowerPoint for Mac ships 26 languages: 3–16 h per language plus native review. Beta needs at
   least Simplified Chinese and Japanese as well (~10–17 h: 6–10 and 4–7).
 - **Hangul in the interface needs an installed Korean font** (#101). craft-fonts has no Korean face

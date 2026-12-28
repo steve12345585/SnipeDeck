@@ -1,7 +1,7 @@
 //! Record tab label hygiene and honest recording status note (#3274).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use deckcraft_engine::Session;
+use snipedeck_engine::Session;
 use egui_kittest::kittest::Queryable;
 
 #[test]

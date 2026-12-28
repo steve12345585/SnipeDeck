@@ -728,9 +728,9 @@ fn a_moved_group_on_a_duplicated_slide_still_pairs() {
 
 #[test]
 fn morph_uses_paired_shapes_for_connector_endpoints() {
-    use deckcraft_model::ShapeKind;
+    use snipedeck_model::ShapeKind;
 
-    let pres = deckcraft_model::defaults::new_presentation(None);
+    let pres = snipedeck_model::defaults::new_presentation(None);
     let a = Slide {
         shapes: vec![
             shape(1, "A upper"),
@@ -770,7 +770,7 @@ fn morph_uses_paired_shapes_for_connector_endpoints() {
 
 #[test]
 fn morph_connector_follows_an_attached_shape_whose_text_changed() {
-    let pres = deckcraft_model::defaults::new_presentation(None);
+    let pres = snipedeck_model::defaults::new_presentation(None);
     let labelled = |id, name: &str, text: &str| Shape { text: Some(TextBody::from_text(text)), ..shape(id, name) };
     let a = Slide {
         shapes: vec![labelled(1, "First", "Draft"), labelled(2, "Second", "Draft"), morph_connector(3, 40.0, Some((1, 2)), Some((2, 0)))],
@@ -815,12 +815,12 @@ fn morph_connector_with_matching_ends_wins_over_an_unresolved_one() {
 
 fn morph_connector(id: u32, x: f64, start: Option<(u32, u32)>, end: Option<(u32, u32)>) -> Shape {
     Shape {
-        kind: deckcraft_model::ShapeKind::Connector {
+        kind: snipedeck_model::ShapeKind::Connector {
             start: start.map(|(id, site)| (ShapeId(id), site)),
             end: end.map(|(id, site)| (ShapeId(id), site)),
         },
         xfrm: Some(Xfrm::new(x, 100.0, 1.0, 200.0)),
-        geom: deckcraft_model::Geom::Preset { name: "line".into(), adj: Default::default() },
+        geom: snipedeck_model::Geom::Preset { name: "line".into(), adj: Default::default() },
         ..shape(id, "Connector")
     }
 }
@@ -829,7 +829,7 @@ fn morph_connector_frames(frame: &crate::MorphFrame) -> Vec<(f64, f64)> {
     frame
         .shapes
         .iter()
-        .filter(|(s, _)| matches!(s.kind, deckcraft_model::ShapeKind::Connector { .. }))
+        .filter(|(s, _)| matches!(s.kind, snipedeck_model::ShapeKind::Connector { .. }))
         .map(|(s, _)| (s.xfrm.unwrap().x, frame.opacity_of(s.id)))
         .collect()
 }

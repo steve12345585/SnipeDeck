@@ -144,7 +144,7 @@ pub(super) fn fill(s: &mut Session, p: &Value) -> Result<Value> {
     if explicit_slide {
         let st = s.doc()?;
         let shapes = current_shapes(&st.doc, &selection);
-        if !targets(s, p)?.iter().any(|id| shapes.is_some_and(|shapes| deckcraft_model::find_shape(shapes, *id).is_some())) {
+        if !targets(s, p)?.iter().any(|id| shapes.is_some_and(|shapes| snipedeck_model::find_shape(shapes, *id).is_some())) {
             return Err(bad("shape.fill", "no such shape"));
         }
     }

@@ -277,8 +277,8 @@ pub(crate) fn remap_animations(anims: &mut Vec<snipedeck_model::Animation>, map:
 
 /// Point copied comments, and their replies, at the copies of their shapes (`map`: old → new);
 /// an anchor whose shape was not copied is cleared.
-pub(crate) fn remap_comments(comments: &mut [deckcraft_model::Comment], map: &HashMap<ShapeId, ShapeId>) {
-    fn rec(comments: &mut [deckcraft_model::Comment], map: &HashMap<ShapeId, ShapeId>, depth: usize) {
+pub(crate) fn remap_comments(comments: &mut [snipedeck_model::Comment], map: &HashMap<ShapeId, ShapeId>) {
+    fn rec(comments: &mut [snipedeck_model::Comment], map: &HashMap<ShapeId, ShapeId>, depth: usize) {
         if depth > 64 {
             return;
         }

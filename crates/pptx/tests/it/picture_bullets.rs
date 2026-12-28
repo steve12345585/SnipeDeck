@@ -2,10 +2,10 @@
 
 use std::{io::Cursor, sync::Arc};
 
-use deckcraft_engine::render::{ParaState, RenderOpts, ShapeState, place_slide, render_slide};
-use deckcraft_geom::Xfrm;
-use deckcraft_model::text::{BodyProps, Bullet, ParaProps, Paragraph, Run, RunProps, TextBody};
-use deckcraft_model::{Presentation, Shape, ShapeId};
+use snipedeck_engine::render::{ParaState, RenderOpts, ShapeState, place_slide, render_slide};
+use snipedeck_geom::Xfrm;
+use snipedeck_model::text::{BodyProps, Bullet, ParaProps, Paragraph, Run, RunProps, TextBody};
+use snipedeck_model::{Presentation, Shape, ShapeId};
 
 fn marker_png(w: u32, h: u32, alpha: u8) -> Vec<u8> {
     let mut out = Cursor::new(Vec::new());
@@ -47,7 +47,7 @@ fn picture_bullets_render_and_keep_hanging_indents_after_pptx_reopen() {
     };
     Arc::make_mut(&mut original.slides[0]).shapes =
         vec![Shape { id, name: "Bullet controls".into(), xfrm: Some(Xfrm::new(100.0, 60.0, 430.0, 390.0)), text: Some(body), ..Default::default() }];
-    let reopen = |p: &Presentation| deckcraft_pptx::import(&deckcraft_pptx::export(p).expect("export")).expect("reopen");
+    let reopen = |p: &Presentation| snipedeck_pptx::import(&snipedeck_pptx::export(p).expect("export")).expect("reopen");
     let deck = reopen(&reopen(&original));
     let text = place_slide(&deck, 0);
     let placed = text.texts.iter().find(|t| t.body.paragraphs.len() == 5).expect("bullet controls");
@@ -110,7 +110,7 @@ fn picture_bullets_follow_text_desaturation_and_only_preview_empty_markers_durin
     assert_eq!(empty.para, 2);
     assert!((first(2).start_offset - first(0).start_offset).abs() < 0.1, "the empty paragraph keeps its hanging indent");
     assert!(first(2).caret_x[0] >= empty.bounds.x1 - 0.1, "the caret starts after the marker");
-    let at = |bounds: deckcraft_geom::Rect| {
+    let at = |bounds: snipedeck_geom::Rect| {
         let point = text.transform * bounds.center();
         (point.x.round() as u32, point.y.round() as u32)
     };

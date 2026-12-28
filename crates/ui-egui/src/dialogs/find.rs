@@ -3,8 +3,8 @@ use crate::SlideApp;
 use craft::text::find::FindOptions;
 use craft::text::ui::find::{FindReplaceDialog, FindRequest, FindTab};
 use craft::ui::dialog::{DialogHost, DialogId, StackDialog as _};
-use deckcraft_engine::{Session, Target, TextSel};
-use deckcraft_model::ShapeId;
+use snipedeck_engine::{Session, Target, TextSel};
+use snipedeck_model::ShapeId;
 use egui::Context;
 use serde_json::{Value, json};
 
@@ -186,14 +186,14 @@ fn find_next(app: &mut SlideApp, query: &str, options: FindOptions) -> String {
 mod tests {
     #![allow(clippy::unwrap_used)]
     use super::*;
-    use deckcraft_engine::Session;
+    use snipedeck_engine::Session;
 
     /// Find's messages carry the searched text or the match position: they are looked up first (#2014).
     #[test]
     fn find_reports_in_the_interface_language() {
         let de = crate::i18n::fixture_lang(
             "de",
-            "@id\tlanguage.name\tDeutsch\n\tDeckCraft can't find “{text}”.\tDeckCraft findet „{text}“ nicht.\n\tMatch {n} of {total} on slide {slide}.\tTreffer {n} von {total} auf Folie {slide}.\n@plural\tReplaced {n} occurrence.|Replaced {n} occurrences.\t{n} Vorkommen ersetzt.|{n} Vorkommen ersetzt.\n",
+            "@id\tlanguage.name\tDeutsch\n\tSnipeDeck can't find “{text}”.\tSnipeDeck findet „{text}“ nicht.\n\tMatch {n} of {total} on slide {slide}.\tTreffer {n} von {total} auf Folie {slide}.\n@plural\tReplaced {n} occurrence.|Replaced {n} occurrences.\t{n} Vorkommen ersetzt.|{n} Vorkommen ersetzt.\n",
         );
         let mut session = Session::with_new();
         session.execute("insert.textBox", &json!({"rect": [40, 40, 400, 80], "text": "Hello there"})).unwrap();
@@ -201,9 +201,9 @@ mod tests {
         let h = crate::test_harness::harness(session, crate::Services::default());
         let mut app = h.into_state();
         crate::i18n::set_current(de);
-        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "DeckCraft findet „zzz“ nicht.");
+        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "SnipeDeck findet „zzz“ nicht.");
         assert_eq!(find_next(&mut app, "there", FindOptions::default()), "Treffer 1 von 1 auf Folie 1.");
         crate::i18n::set_current(crate::i18n::Lang::EN);
-        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "DeckCraft can't find “zzz”.");
+        assert_eq!(find_next(&mut app, "zzz", FindOptions::default()), "SnipeDeck can't find “zzz”.");
     }
 }

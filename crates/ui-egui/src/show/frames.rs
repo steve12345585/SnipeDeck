@@ -698,7 +698,7 @@ mod tests {
     fn finished_transition_clears_trans_stops_idle_wake_and_resumes_prefetch() -> Result<(), Box<dyn std::error::Error>> {
         use serde_json::json;
 
-        let mut session = deckcraft_engine::Session::with_new();
+        let mut session = snipedeck_engine::Session::with_new();
         session.execute("slide.new", &json!({"layout": "blank"}))?;
         session.execute("slide.new", &json!({"layout": "blank"}))?;
         session.execute("transition.set", &json!({"kind": "fade", "index": 1, "duration": 500}))?;

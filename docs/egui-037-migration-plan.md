@@ -1311,8 +1311,8 @@ workspace's read-only copy.
   with the W1–W27/W15P ledger recorded in the craft-libs migration planning note and the local
   `PATCHES.md` provenance.
 - craft-libs PR 199 and language work #198 are external work under
-  `https://github.com/storytold/craft-libs/pull/199` and
-  `https://github.com/storytold/craft-libs/pull/198`; their merge state must be rechecked before
+  `https://github.com/steve12345585/snipe-libs/pull/199` and
+  `https://github.com/steve12345585/snipe-libs/pull/198`; their merge state must be rechecked before
   any consumer relies on them. This implementation uses merged PR 199 at
   `3832c47ef68a0e6214f2c1e85f3526b6adcb686e`; the older `8614e4a`/`1764bca`/`4919088`
   references are superseded.

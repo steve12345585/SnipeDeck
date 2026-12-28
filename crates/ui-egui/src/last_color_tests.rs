@@ -176,7 +176,7 @@ fn font_color_button_reapplies_the_last_colour() {
 /// first one (CodeRabbit on #2663).
 #[test]
 fn font_color_bar_resolves_through_the_slides_master() {
-    use deckcraft_model::{LayoutId, MasterId, SchemeSlot};
+    use snipedeck_model::{LayoutId, MasterId, SchemeSlot};
     use std::sync::Arc;
 
     let mut s = Session::with_new();
@@ -185,7 +185,7 @@ fn font_color_bar_resolves_through_the_slides_master() {
         let mut second = (*doc.masters[0]).clone();
         second.id = MasterId(999);
         second.layouts[0].id = LayoutId(9999);
-        second.theme.colors.set(SchemeSlot::Accent1, deckcraft_color::Rgba::rgb(1, 2, 3));
+        second.theme.colors.set(SchemeSlot::Accent1, snipedeck_color::Rgba::rgb(1, 2, 3));
         doc.masters.push(Arc::new(second));
         let slides = doc.slides.iter_mut().collect::<Vec<_>>();
         for slide in slides {
@@ -195,7 +195,7 @@ fn font_color_bar_resolves_through_the_slides_master() {
     })
     .unwrap();
     let h = crate::test_harness::harness_with(s, Services::default(), Harness::builder().with_size(egui::vec2(1800.0, 900.0)), |_| {});
-    let accent = |scheme: deckcraft_color::ColorScheme| scheme.get(SchemeSlot::Accent1);
-    assert_eq!(accent(h.state().slide_color_scheme()), deckcraft_color::Rgba::rgb(1, 2, 3), "the slide's master");
+    let accent = |scheme: snipedeck_color::ColorScheme| scheme.get(SchemeSlot::Accent1);
+    assert_eq!(accent(h.state().slide_color_scheme()), snipedeck_color::Rgba::rgb(1, 2, 3), "the slide's master");
     assert_ne!(accent(h.state().color_scheme()), accent(h.state().slide_color_scheme()), "the first master differs");
 }

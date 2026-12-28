@@ -518,12 +518,12 @@ pub fn apply_layout(doc: &mut Presentation, index: usize, layout: LayoutId) -> R
         doc.layout(layout).map(|(_, l)| l.shapes.clone()).ok_or_else(|| bad("slide.layout", "no such layout"))?;
     // Where the slide's placeholders without a position of their own are drawn on the old layout,
     // for a leftover that keeps its content.
-    let old_pos: Vec<(deckcraft_model::ShapeId, deckcraft_geom::Xfrm)> = doc
+    let old_pos: Vec<(snipedeck_model::ShapeId, snipedeck_geom::Xfrm)> = doc
         .slides
         .get(index)
         .and_then(|sl| {
-            let ctx = deckcraft_model::resolve::Ctx::for_slide(doc, sl)?;
-            Some(sl.shapes.iter().filter(|o| o.ph.is_some() && o.xfrm.is_none()).map(|o| (o.id, deckcraft_model::resolve::xfrm(&ctx, o))).collect())
+            let ctx = snipedeck_model::resolve::Ctx::for_slide(doc, sl)?;
+            Some(sl.shapes.iter().filter(|o| o.ph.is_some() && o.xfrm.is_none()).map(|o| (o.id, snipedeck_model::resolve::xfrm(&ctx, o))).collect())
         })
         .unwrap_or_default();
     let mut fresh = vec![];
@@ -539,7 +539,7 @@ pub fn apply_layout(doc: &mut Presentation, index: usize, layout: LayoutId) -> R
         let Some(lph) = ls.ph.clone() else { continue };
         // Find matching old placeholder: same idx, else same title-ness/compatible type. Text
         // never moves into a placeholder that holds only a picture, chart, table or media.
-        let fits = |o: &deckcraft_model::Shape| holds_text(lph.kind) || !matches!(o.kind, deckcraft_model::ShapeKind::Shape);
+        let fits = |o: &snipedeck_model::Shape| holds_text(lph.kind) || !matches!(o.kind, snipedeck_model::ShapeKind::Shape);
         let k =
             old.iter().position(|o| o.ph.as_ref().is_some_and(|p| p.kind == lph.kind && (p.idx == lph.idx || lph.kind.is_title()))).or_else(|| {
                 old.iter()
@@ -956,9 +956,9 @@ mod tests {
         let (mut s, ids) = deck(3);
         s.execute("section.add", &json!({"name": "A", "at": 0})).expect("A");
         s.execute("section.add", &json!({"name": "B", "at": 2})).expect("B");
-        let show = vec![deckcraft_model::SlideId(ids[0]), deckcraft_model::SlideId(ids[1]), deckcraft_model::SlideId(ids[2])];
+        let show = vec![snipedeck_model::SlideId(ids[0]), snipedeck_model::SlideId(ids[1]), snipedeck_model::SlideId(ids[2])];
         s.edit(|doc, _| {
-            doc.custom_shows = vec![deckcraft_model::CustomShow { name: "Short".into(), slides: show.clone() }];
+            doc.custom_shows = vec![snipedeck_model::CustomShow { name: "Short".into(), slides: show.clone() }];
             Ok(())
         })
         .expect("set custom show");
@@ -968,11 +968,11 @@ mod tests {
         s.execute("slide.delete", &json!({"index": 1})).expect("delete the second slide");
         assert_eq!(sections(&s), [vec![ids[0]], vec![ids[2]]]);
         assert_eq!(s.doc().expect("doc").doc.sections.len(), 2, "the sections themselves stay");
-        assert_eq!(s.doc().expect("doc").doc.custom_shows[0].slides, [deckcraft_model::SlideId(ids[0]), deckcraft_model::SlideId(ids[2])]);
+        assert_eq!(s.doc().expect("doc").doc.custom_shows[0].slides, [snipedeck_model::SlideId(ids[0]), snipedeck_model::SlideId(ids[2])]);
 
         s.execute("slide.delete", &json!({"index": 0})).expect("delete the first slide");
         assert_eq!(sections(&s), [vec![], vec![ids[2]]], "an emptied section stays, empty");
-        assert_eq!(s.doc().expect("doc").doc.custom_shows[0].slides, [deckcraft_model::SlideId(ids[2])]);
+        assert_eq!(s.doc().expect("doc").doc.custom_shows[0].slides, [snipedeck_model::SlideId(ids[2])]);
 
         s.execute("edit.undo", &json!({})).expect("undo the second deletion");
         s.execute("edit.undo", &json!({})).expect("undo the first deletion");
@@ -1164,7 +1164,7 @@ mod tests {
     /// the slide, and an anchor naming no shape of the slide is cleared.
     #[test]
     fn duplicated_slide_moves_group_and_reply_anchors_and_clears_stale_ones() {
-        use deckcraft_model::{Comment, Shape, ShapeId, ShapeKind};
+        use snipedeck_model::{Comment, Shape, ShapeId, ShapeKind};
         let mut s = Session::with_new();
         let doc = std::sync::Arc::make_mut(&mut s.doc_mut().unwrap().doc);
         let child = ShapeId(doc.alloc_id().unwrap());
@@ -1221,9 +1221,9 @@ mod tests {
         let layout = std::sync::Arc::make_mut(&mut doc.masters[0])
             .layouts
             .iter_mut()
-            .find(|l| l.kind == deckcraft_model::LayoutType::PictureWithCaption)
+            .find(|l| l.kind == snipedeck_model::LayoutType::PictureWithCaption)
             .expect("layout");
-        layout.shapes.retain(|sh| sh.ph_type() == Some(deckcraft_model::PhType::Picture));
+        layout.shapes.retain(|sh| sh.ph_type() == Some(snipedeck_model::PhType::Picture));
         assert!(!layout.shapes.is_empty());
         let err = s.execute("slide.new", &json!({"layout": "pictureWithCaption", "body": "Caption"})).expect_err("no caption slot");
         assert!(err.to_string().contains("body"), "{err}");
@@ -1244,7 +1244,7 @@ mod tests {
     }
 
     /// The current slide's placeholder texts by kind, leaving out empty ones.
-    fn texts_by_kind(s: &Session) -> Vec<(deckcraft_model::PhType, String)> {
+    fn texts_by_kind(s: &Session) -> Vec<(snipedeck_model::PhType, String)> {
         let st = s.doc().expect("doc");
         let slide = st.doc.slides.get(st.selection.slide).expect("slide");
         slide.shapes.iter().filter_map(|x| Some((x.ph.as_ref()?.kind, x.text.as_ref()?.text()))).filter(|(_, t)| !t.is_empty()).collect()
@@ -1256,8 +1256,8 @@ mod tests {
         let mut s = Session::with_new();
         s.execute("slide.new", &json!({"layout": "pictureWithCaption", "title": "T", "body": "Caption"})).expect("new slide");
         let texts = texts_by_kind(&s);
-        assert!(texts.contains(&(deckcraft_model::PhType::Body, "Caption".into())), "{texts:?}");
-        assert!(texts.iter().all(|(k, _)| *k != deckcraft_model::PhType::Picture), "{texts:?}");
+        assert!(texts.contains(&(snipedeck_model::PhType::Body, "Caption".into())), "{texts:?}");
+        assert!(texts.iter().all(|(k, _)| *k != snipedeck_model::PhType::Picture), "{texts:?}");
     }
 
     #[test]
@@ -1266,8 +1266,8 @@ mod tests {
         s.execute("slide.new", &json!({"layout": "titleAndContent", "title": "T", "body": "One\nTwo"})).expect("new slide");
         s.execute("slide.layout", &json!({"layout": "pictureWithCaption"})).expect("layout");
         let texts = texts_by_kind(&s);
-        assert!(texts.contains(&(deckcraft_model::PhType::Body, "One\nTwo".into())), "{texts:?}");
-        assert!(texts.iter().all(|(k, _)| *k != deckcraft_model::PhType::Picture), "{texts:?}");
+        assert!(texts.contains(&(snipedeck_model::PhType::Body, "One\nTwo".into())), "{texts:?}");
+        assert!(texts.iter().all(|(k, _)| *k != snipedeck_model::PhType::Picture), "{texts:?}");
     }
 
     #[test]
@@ -1282,14 +1282,14 @@ mod tests {
         let doc = std::sync::Arc::make_mut(&mut st.doc);
         for m in &mut doc.masters {
             if let Some(l) = std::sync::Arc::make_mut(m).layouts.iter_mut().find(|l| l.id == target) {
-                l.shapes.retain(|x| x.ph.as_ref().is_none_or(|p| p.kind != deckcraft_model::PhType::Body));
+                l.shapes.retain(|x| x.ph.as_ref().is_none_or(|p| p.kind != snipedeck_model::PhType::Body));
             }
         }
         let before = {
             let sl = &doc.slides[slide_index];
-            let ctx = deckcraft_model::resolve::Ctx::for_slide(doc, sl).expect("ctx");
+            let ctx = snipedeck_model::resolve::Ctx::for_slide(doc, sl).expect("ctx");
             let body = sl.shapes.iter().find(|x| x.text.as_ref().is_some_and(|t| t.text() == "One\nTwo")).expect("body");
-            deckcraft_model::resolve::xfrm(&ctx, body)
+            snipedeck_model::resolve::xfrm(&ctx, body)
         };
         super::apply_layout(doc, slide_index, target).expect("apply");
         let body = doc.slides[slide_index].shapes.iter().find(|x| x.text.as_ref().is_some_and(|t| t.text() == "One\nTwo")).expect("body kept");

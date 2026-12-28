@@ -72,9 +72,9 @@ fn check_opened_theme_gallery(theme_name: &str, opened_label: &str, variant_labe
             Ok(())
         })
         .unwrap();
-    let bytes = deckcraft_engine::cmd::file::save_bytes(&source.active().unwrap().doc, "pptx").unwrap();
+    let bytes = snipedeck_engine::cmd::file::save_bytes(&source.active().unwrap().doc, "pptx").unwrap();
     let mut session = Session::new();
-    session.execute("file.openBytes", &json!({"name": "Moss Signal.pptx", "data": deckcraft_engine::cmd::base64_encode(&bytes)})).unwrap();
+    session.execute("file.openBytes", &json!({"name": "Moss Signal.pptx", "data": snipedeck_engine::cmd::base64_encode(&bytes)})).unwrap();
     let opened = session.active().unwrap().doc.clone();
 
     let mut h = crate::test_harness::harness_with(session, Services::default(), Harness::builder().with_size(egui::vec2(1800.0, 1100.0)), |_| {});
@@ -114,9 +114,9 @@ fn opened_color_and_font_schemes_can_be_restored_independently_from_design() {
     let mut source = Session::with_new();
     source.execute("design.colors", &json!({"name": "Moss Signal Accents", "colors": {"accent1": "#17866B"}})).unwrap();
     source.execute("design.fonts", &json!({"name": "Moss Signal Text", "major": "Lato", "minor": "Liberation Serif"})).unwrap();
-    let bytes = deckcraft_engine::cmd::file::save_bytes(&source.active().unwrap().doc, "pptx").unwrap();
+    let bytes = snipedeck_engine::cmd::file::save_bytes(&source.active().unwrap().doc, "pptx").unwrap();
     let mut session = Session::new();
-    session.execute("file.openBytes", &json!({"name": "Moss Signal.pptx", "data": deckcraft_engine::cmd::base64_encode(&bytes)})).unwrap();
+    session.execute("file.openBytes", &json!({"name": "Moss Signal.pptx", "data": snipedeck_engine::cmd::base64_encode(&bytes)})).unwrap();
     let opened = session.active().unwrap().design_master().unwrap().theme.clone();
 
     let mut h = crate::test_harness::harness_with(session, Services::default(), Harness::builder().with_size(egui::vec2(1800.0, 1100.0)), |_| {});

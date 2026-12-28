@@ -12,8 +12,8 @@ use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::primitives::{ContentPainterCx, DocRun, DocText, FacePaint, PaintShape};
 use craft::ui::style::DataColor;
 use craft::ui::tile_grid::{CaptionPlace, PictureEdge, Tile, TileGrid, TileGroup};
-use deckcraft_color::ColorScheme;
-use deckcraft_engine::DocState;
+use snipedeck_color::ColorScheme;
+use snipedeck_engine::DocState;
 use egui::{Color32, CornerRadius, Rect, Ui, pos2, vec2};
 use serde_json::json;
 

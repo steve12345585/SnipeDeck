@@ -22,12 +22,12 @@ pub fn platform_dir(env: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
     dir.map(|d| legacy_dir(&d).unwrap_or(d))
 }
 
-/// The DeckCraft-era settings folder, adopted when it exists and `dir` does not yet, so an
+/// The SnipeDeck-era settings folder, adopted when it exists and `dir` does not yet, so an
 /// upgrade keeps its settings instead of starting empty.
 fn legacy_dir(dir: &PathBuf) -> Option<PathBuf> {
     let legacy = match dir.file_name()?.to_str()? {
-        "SnipeDeck" => "DeckCraft",
-        "snipedeck" => "deckcraft",
+        "SnipeDeck" => "SnipeDeck",
+        "snipedeck" => "snipedeck",
         _ => return None,
     };
     let old = dir.with_file_name(legacy);

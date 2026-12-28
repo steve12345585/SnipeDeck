@@ -7,7 +7,7 @@
   <project_license>MIT OR Apache-2.0</project_license>
   <name>SnipeDeck</name>
   <summary>Create and present slide decks</summary>
-  <developer id="ai.storyteller">
+  <developer id="com.snipebrowser">
     <name>Learning Machines LLC</name>
   </developer>
   <description>

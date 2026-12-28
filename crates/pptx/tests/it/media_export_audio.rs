@@ -5,9 +5,9 @@ use std::sync::Arc;
 use craft_audio::flac::{Encoder, EncoderConfig, STREAMINFO_OFFSET};
 use craft_opc::Package;
 use craft_xml::Local;
-use deckcraft_geom::Xfrm;
-use deckcraft_model::anim::Transition;
-use deckcraft_model::{MediaClip, MediaId, MediaItem, Presentation, Shape, ShapeId, ShapeKind, defaults};
+use snipedeck_geom::Xfrm;
+use snipedeck_model::anim::Transition;
+use snipedeck_model::{MediaClip, MediaId, MediaItem, Presentation, Shape, ShapeId, ShapeKind, defaults};
 
 fn add_audio(p: &mut Presentation, media: MediaId) {
     let id = ShapeId(p.alloc_id().expect("shape ID"));
@@ -102,7 +102,7 @@ fn embedded_flac_exports_as_lossless_wav_without_changing_the_source() {
     set_transition_sound(&mut p, flac_id);
 
     for (ext, part_type) in [("pptx", "presentation"), ("ppsx", "slideshow"), ("potx", "template")] {
-        let bytes = if ext == "pptx" { deckcraft_pptx::export(&p) } else { deckcraft_pptx::export_as(&p, ext) }.expect("export");
+        let bytes = if ext == "pptx" { snipedeck_pptx::export(&p) } else { snipedeck_pptx::export_as(&p, ext) }.expect("export");
         let pkg = Package::open(&bytes, &craft_pptx::LIMITS).expect("package");
         let types = pkg.content_types();
         assert_eq!(
@@ -138,7 +138,7 @@ fn transition_only_flac_exports_as_lossless_wav() {
     p.add_media("unused.flac", "audio/flac", b"fLaC".to_vec()).expect("unreferenced media");
     set_transition_sound(&mut p, id);
 
-    let bytes = deckcraft_pptx::export(&p).expect("export");
+    let bytes = snipedeck_pptx::export(&p).expect("export");
     let pkg = Package::open(&bytes, &craft_pptx::LIMITS).expect("package");
     let target = transition_audio_target(&pkg);
     assert!(target.ends_with(".wav"));
@@ -148,7 +148,7 @@ fn transition_only_flac_exports_as_lossless_wav() {
     assert_stereo_pcm(pcm, &left, &right);
     assert_eq!(p.media(id).expect("source FLAC").data.as_slice(), flac);
 
-    let reopened = deckcraft_pptx::import(&bytes).expect("reopen");
+    let reopened = snipedeck_pptx::import(&bytes).expect("reopen");
     let transition = reopened.slides[0].transition.as_ref().expect("reopened transition");
     let audio = reopened.media(transition.sound.expect("reopened sound")).expect("reopened audio part");
     assert!(transition.sound_loop);
@@ -169,8 +169,8 @@ fn assert_unreadable_flac_is_rejected(attach: fn(&mut Presentation, MediaId)) {
     let mut p = defaults::new_presentation(None);
     let id = p.add_media("broken.flac", "audio/flac", b"fLaC".to_vec()).expect("FLAC asset");
     attach(&mut p, id);
-    let error = deckcraft_pptx::export(&p).expect_err("referenced unreadable FLAC");
-    assert!(matches!(&error, deckcraft_pptx::PptxError::Write(reason) if reason.contains("broken.flac") && reason.contains("truncated")), "{error}");
+    let error = snipedeck_pptx::export(&p).expect_err("referenced unreadable FLAC");
+    assert!(matches!(&error, snipedeck_pptx::PptxError::Write(reason) if reason.contains("broken.flac") && reason.contains("truncated")), "{error}");
 }
 
 #[test]
@@ -180,7 +180,7 @@ fn empty_unlinked_flac_still_exports() {
     let id = p.add_media("empty.flac", "audio/flac", vec![]).expect("empty asset");
     add_audio(&mut p, id);
     set_transition_sound(&mut p, id);
-    deckcraft_pptx::export(&p).expect("an empty clip must not fail the export");
+    snipedeck_pptx::export(&p).expect("an empty clip must not fail the export");
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn empty_linked_flac_stays_external_and_unreferenced_flac_is_omitted() {
     add_audio(&mut p, id);
     set_transition_sound(&mut p, id);
 
-    let bytes = deckcraft_pptx::export(&p).expect("export with linked sound");
+    let bytes = snipedeck_pptx::export(&p).expect("export with linked sound");
     let pkg = Package::open(&bytes, &craft_pptx::LIMITS).expect("package");
     let path = "ppt/slides/slide1.xml";
     let slide = craft_drawingml::xmlx::parse(pkg.get(path).expect("slide XML")).expect("parse slide");

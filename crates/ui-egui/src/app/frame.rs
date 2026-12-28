@@ -42,7 +42,7 @@ impl SlideApp {
     /// Record where the editor was for the voice of `id` just started from the editor (its media
     /// bar, or a `media.*` command run with the editor at `selection`), so a slide or selection
     /// change before the next tick is measured from there.
-    pub(crate) fn note_editor_media(&mut self, id: deckcraft_model::ShapeId, selection: &deckcraft_engine::Selection) {
+    pub(crate) fn note_editor_media(&mut self, id: snipedeck_model::ShapeId, selection: &snipedeck_engine::Selection) {
         let (Some(d), Some(play)) = (self.session.active(), self.media.play_count(id)) else { return };
         if self.media.owner(id) != Some(media::Owner::Editor) || self.media_seen.get(&id).is_some_and(|(p, ..)| *p == play) {
             return;
@@ -86,10 +86,10 @@ impl SlideApp {
 /// The editor's slide (none away from the slides) and its selected shapes, sorted so selections
 /// compare as sets.
 fn editor_place(
-    doc: &deckcraft_model::Presentation,
-    sel: &deckcraft_engine::Selection,
-) -> (Option<deckcraft_model::SlideId>, Vec<deckcraft_model::ShapeId>) {
-    let slide = (sel.target == deckcraft_engine::Target::Slides).then(|| doc.slides.get(sel.slide).map(|s| s.id)).flatten();
+    doc: &snipedeck_model::Presentation,
+    sel: &snipedeck_engine::Selection,
+) -> (Option<snipedeck_model::SlideId>, Vec<snipedeck_model::ShapeId>) {
+    let slide = (sel.target == snipedeck_engine::Target::Slides).then(|| doc.slides.get(sel.slide).map(|s| s.id)).flatten();
     let mut shapes = sel.shapes.clone();
     shapes.sort_unstable();
     shapes.dedup();

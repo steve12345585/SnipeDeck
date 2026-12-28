@@ -119,7 +119,7 @@ fn export_dialog_uses_the_selected_pdf_resolution() {
     let mut widths = Vec::new();
     for smaller in [false, true] {
         let files = Arc::new(ScriptedFiles::new().saving_suggested());
-        let mut session = deckcraft_engine::Session::with_new();
+        let mut session = snipedeck_engine::Session::with_new();
         session.execute("design.slideSize", &json!({"w": 144, "h": 72, "scale": "none"})).unwrap();
         session.execute("slide.layout", &json!({"layout": "blank"})).unwrap();
         session.execute("insert.textBox", &json!({"rect": [12, 12, 100, 22], "text": "Small text"})).unwrap();
@@ -273,7 +273,7 @@ fn the_open_dialog_reads_the_caret_word_and_the_shape_click() {
 
 #[test]
 fn equation_dialog_notes_plain_text_insertion() {
-    let mut h = crate::test_harness::harness(deckcraft_engine::Session::with_new(), Services::default());
+    let mut h = crate::test_harness::harness(snipedeck_engine::Session::with_new(), Services::default());
     h.state_mut().open_dialog("equation", Value::Null);
     h.run_steps(3);
     assert!(h.query_by_label_contains("Equations currently insert as plain text").is_some());

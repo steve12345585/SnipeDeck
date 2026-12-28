@@ -144,7 +144,7 @@ fn conditional_vml_previews_keep_their_ole_associations_across_xml_encodings() {
         ("UTF-16LE BOM conditional", utf16(&conditional, true)),
         ("UTF-16BE BOM conditional", utf16(&conditional, false)),
     ] {
-        let p = deckcraft_pptx::import(&deck_with_vml(&frames, &vml)).expect("import");
+        let p = snipedeck_pptx::import(&deck_with_vml(&frames, &vml)).expect("import");
         for (name, expected) in [("Object 3", &first_image), ("Object 4", &second_image)] {
             let shape = p.slides[0].shapes.iter().find(|s| s.name == name).expect("OLE frame");
             let ShapeKind::Opaque { preview: Some(preview), .. } = &shape.kind else {

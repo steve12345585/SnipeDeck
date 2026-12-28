@@ -298,9 +298,9 @@ fn hosted_pathless_save_validates_the_requested_format_before_sending_bytes() {
     edit(app);
     let snapshot = app.session.doc().unwrap().doc.clone();
     let undo = app.session.doc().unwrap().history.undo.len();
-    for format in ["txt", "pdf", "gif", "outline", "deckcraft"] {
+    for format in ["txt", "pdf", "gif", "outline", "snipedeck"] {
         let error = app.run("file.save", json!({"format": format})).unwrap_err();
-        assert!(error.contains(if format == "deckcraft" { "does not match" } else { "Export" }), "{format}: {error}");
+        assert!(error.contains(if format == "snipedeck" { "does not match" } else { "Export" }), "{format}: {error}");
         assert!(calls(&got).is_empty(), "invalid Save must not hand a file to the page");
         assert!(Arc::ptr_eq(&app.session.doc().unwrap().doc, &snapshot));
         assert!(app.session.doc().unwrap().is_dirty());
@@ -466,7 +466,7 @@ fn failed_native_save_can_retry_the_original_document_after_focus_changes() {
     assert_eq!(files.file(std::path::Path::new("Original.pptx")), Some(original_bytes));
     assert!(files.written().contains(&std::path::PathBuf::from("Recovered.pptx")));
     let recovered = files.file(std::path::Path::new("Recovered.pptx")).unwrap();
-    assert!(deckcraft_engine::cmd::file::loaded_file("Recovered.pptx", &recovered).is_ok());
+    assert!(snipedeck_engine::cmd::file::loaded_file("Recovered.pptx", &recovered).is_ok());
 }
 
 /// Escape answers the prompt's Cancel-role Close choice, dismissing only the warning.

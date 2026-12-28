@@ -179,10 +179,10 @@ pub(crate) const NO_TURN: &str = "a table or chart cannot be rotated or flipped"
 
 /// A .pptx file keeps no rotation or flip for a table or chart. A group counts too: ungrouping
 /// would hand its rotation or flip to them.
-pub(crate) fn holds_table_or_chart(sh: &deckcraft_model::Shape) -> bool {
+pub(crate) fn holds_table_or_chart(sh: &snipedeck_model::Shape) -> bool {
     let mut found = false;
-    deckcraft_model::walk(std::slice::from_ref(sh), &mut |x, _| {
-        found |= matches!(x.kind, deckcraft_model::ShapeKind::Table(_) | deckcraft_model::ShapeKind::Chart(_));
+    snipedeck_model::walk(std::slice::from_ref(sh), &mut |x, _| {
+        found |= matches!(x.kind, snipedeck_model::ShapeKind::Table(_) | snipedeck_model::ShapeKind::Chart(_));
     });
     found
 }
@@ -323,7 +323,7 @@ mod size_position_tests {
             // A stored angle that a file may hold stays allowed when it is sent back.
             s.edit(|doc, sel| {
                 let slide = std::sync::Arc::make_mut(&mut doc.slides[sel.slide]);
-                deckcraft_model::find_shape_mut(&mut slide.shapes, deckcraft_model::ShapeId(id)).unwrap().xfrm.as_mut().unwrap().rot = 0.1;
+                snipedeck_model::find_shape_mut(&mut slide.shapes, snipedeck_model::ShapeId(id)).unwrap().xfrm.as_mut().unwrap().rot = 0.1;
                 Ok(())
             })
             .unwrap();
@@ -341,7 +341,7 @@ mod size_position_tests {
             s.prefs.smart_guides = false;
             let id = s.execute(cmd, &params).unwrap()["id"].as_u64().unwrap() as u32;
             s.execute("edit.select", &json!({"ids": [id]})).unwrap();
-            let xfrm = |s: &Session| s.doc().unwrap().shape(deckcraft_model::ShapeId(id)).unwrap().xfrm.unwrap();
+            let xfrm = |s: &Session| s.doc().unwrap().shape(snipedeck_model::ShapeId(id)).unwrap().xfrm.unwrap();
             let ev = |kind, x: f64, y: f64| PointerEvent { kind, x, y, mods: Mods::default(), tol: 3.0, pressure: None };
             let before = xfrm(&s);
             let (sides, turn) = box_handles(&before);
