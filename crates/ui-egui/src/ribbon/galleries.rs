@@ -85,7 +85,6 @@ pub(crate) struct LayoutPick<'a> {
 
 /// Shows diagram layouts by category, with a preview of the graphic's outline in each tooltip.
 pub(crate) fn smartart_gallery(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>, pick: LayoutPick<'_>) {
-    use snipedeck_engine::cmd::smartart::{LAYOUTS, category};
     let LayoutPick { cmd, extra, current, style, colors, nodes } = pick;
     let Some((doc, slide)) = app.session.active().map(|active| (active.doc.clone(), active.selection.slide)) else { return };
     let pictures = DiagramThumbs::new(&doc, slide, style, colors, nodes);

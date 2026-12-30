@@ -145,6 +145,7 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut egui::Ui, space: &CanvasSpace) {
             let t0 = craft::platform::clock::monotonic_ms();
             let state_of = |id: ShapeId| anim.map(|(tl, time)| crate::preview::shape_state_at(tl, id, time)).unwrap_or_default();
             let state: Option<&dyn Fn(ShapeId) -> snipedeck_render::ShapeState> = if anim.is_some() { Some(&state_of) } else { None };
+            let prompts = crate::i18n::prompts();
             let render = |region: Region| {
                 let opts = RenderOpts {
                     scale,

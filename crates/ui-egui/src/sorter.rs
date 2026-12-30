@@ -21,7 +21,7 @@ use craft::ui::style::{DataColor, FieldLook, Ink, SurfaceKind, TypeRole};
 use craft::ui::text::TextField;
 use craft::ui::tile_grid::{CaptionPlace, GridEvent, GridZoom, GroupHeads, PictureEdge, Tile, TileGrid, TileGroup, TileZoom};
 use snipedeck_model::{Presentation, SlideId};
-use egui::{Color32, CornerRadius, Rect, Ui, vec2};
+use egui::{Color32, CornerRadius, Rect, Ui, UiBuilder, vec2};
 use serde_json::json;
 
 use crate::SlideApp;
@@ -367,7 +367,7 @@ pub(crate) fn outline_body(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>)
                         Picture::painter(Label::Empty, ThumbAspect::new(7, 5), |cx, rect| {
                             cx.with_draw(|draw| {
                                 let shape = PaintShape::Rect(rect, CornerRadius::ZERO);
-                                let ink = if index == current { draw.role(|color| color.accent.solid) } else { draw.role(|color| color.text.muted) };
+                                let ink = if index == current { draw.role(|color| color.accent.indicator) } else { draw.role(|color| color.text.muted) };
                                 draw.stroke(&shape, StrokeWidth::Thin, ink);
                             });
                         })

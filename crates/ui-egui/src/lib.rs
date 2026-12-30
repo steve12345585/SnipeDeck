@@ -26,7 +26,7 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     developer: "Snipe Group Limited",
     bundle_id_override: Some("com.snipebrowser.snipedeck"),
 
-    ..craft::update::suite::SNIPEDECK
+    ..craft::update::suite::DECKCRAFT
 };
 
 /// Agents in the open window through the Snipe Hub's switch (desktop).

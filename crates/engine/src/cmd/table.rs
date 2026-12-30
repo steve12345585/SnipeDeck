@@ -1,7 +1,7 @@
 //! Table Design and Table Layout tabs.
 
 use snipedeck_geom::{Affine, Point, Rect};
-use snipedeck_model::{Cell, Shape, ShapeKind, Table};
+use snipedeck_model::{Cell, Shape, ShapeId, ShapeKind, Table};
 use serde_json::{Value, json};
 
 use super::{
@@ -588,9 +588,10 @@ fn target_cells(s: &Session, p: &Value, id: ShapeId, cmd: &str) -> Result<impl F
 }
 
 fn cell_fill(s: &mut Session, p: &Value) -> Result<Value> {
+    let id = table_id(s, p, "table.cellFill")?;
     let fill = if bool_or(p, "none", false) { Some(snipedeck_model::Fill::None) } else { color_param(p, "color").map(snipedeck_model::Fill::solid) };
-    let targets = target_cells(s, p, "table.cellFill")?;
-    with_table(s, p, "table.cellFill", move |t| {
+    let targets = target_cells(s, p, id, "table.cellFill")?;
+    with_table(s, id, "table.cellFill", move |t| {
         for (r, c) in targets(t)? {
             if let Some(cell) = t.cell_mut(r, c) {
                 cell.fill.clone_from(&fill);
@@ -606,6 +607,7 @@ const TOP: usize = 2;
 const BOTTOM: usize = 3;
 
 fn borders(s: &mut Session, p: &Value) -> Result<Value> {
+    let id = table_id(s, p, "table.borders")?;
     use snipedeck_model::Line;
     let which = str_param(p, "which").unwrap_or("all").to_string();
     const WHICH: [&str; 12] = ["all", "outside", "inside", "insideH", "insideV", "top", "bottom", "left", "right", "diagDown", "diagUp", "none"];
@@ -713,6 +715,7 @@ fn cell_margins(s: &mut Session, p: &Value) -> Result<Value> {
 
 fn cell_align(s: &mut Session, p: &Value) -> Result<Value> {
     use snipedeck_model::text::{Align, Anchor};
+    let id = table_id(s, p, "table.cellAlign")?;
     // A value that is not a string is refused, not taken as absent.
     for k in ["align", "anchor"] {
         if p.get(k).is_some_and(|v| !v.is_null() && !v.is_string()) {

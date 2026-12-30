@@ -14,6 +14,7 @@ snipedeck-model = { workspace = true }
 snipedeck-geom = { workspace = true }
 snipedeck-color = { workspace = true }
 snipedeck-fonts = { workspace = true }
+image = { workspace = true }
 unicode-linebreak = { workspace = true }
 unicode-segmentation = { workspace = true }
 unicode-bidi = { workspace = true }

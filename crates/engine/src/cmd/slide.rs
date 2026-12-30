@@ -172,12 +172,17 @@ fn new(s: &mut Session, p: &Value) -> Result<Value> {
     })
 }
 
-/// The placeholder a new slide's `body` goes into: the layout's main content placeholder.
-/// Prefers `idx="1"` (the content slot PowerPoint fills), then a full-size text placeholder over
-/// a `half`/`quarter` one, then a text placeholder over a picture/chart/table one; ties keep
-/// shape order, so a layout with a single body placeholder behaves as before.
-fn body_placeholder(shapes: &mut [snipedeck_model::Shape]) -> Option<&mut snipedeck_model::Shape> {
+/// Whether a placeholder of this kind holds text (a picture, chart, table, diagram or media
+/// placeholder holds only its object).
+fn holds_text(kind: snipedeck_model::PhType) -> bool {
     use snipedeck_model::PhType;
+    kind.is_title() || matches!(kind, PhType::Body | PhType::Obj | PhType::SubTitle)
+}
+
+/// The placeholder a new slide's `body` goes into: the layout's main content placeholder.
+/// Among non-title text placeholders, prefer `idx="1"` (the content slot PowerPoint fills),
+/// then a full-size placeholder over a `half`/`quarter` one. Ties keep shape order.
+fn body_placeholder(shapes: &mut [snipedeck_model::Shape]) -> Option<&mut snipedeck_model::Shape> {
     let rank = |sh: &snipedeck_model::Shape| {
         let ph = sh.ph.as_ref()?;
         if ph.kind.is_title() || !holds_text(ph.kind) {
@@ -565,7 +570,7 @@ pub fn apply_layout(doc: &mut Presentation, index: usize, layout: LayoutId) -> R
         }
     }
     // Leftover placeholders with content stay as they were (positioned); empty ones go.
-    for o in old {
+    for mut o in old {
         let empty_ph = o.ph.is_some() && o.text.as_ref().is_none_or(|t| t.is_empty()) && matches!(o.kind, snipedeck_model::ShapeKind::Shape);
         if !empty_ph {
             // Keep it where it was drawn, not where the new layout's placeholder with its idx is.
@@ -1126,6 +1131,8 @@ mod tests {
         assert_eq!(order(&s), [ids[0], ids[1]]);
         let st = s.doc().expect("doc");
         assert_eq!(st.doc.custom_shows[0].slides, [snipedeck_model::SlideId(ids[0])], "the deleted slides leave the custom show");
+        assert_eq!(st.doc.sections.len(), 1, "the other section stays");
+        assert_eq!(st.doc.sections[0].slides.iter().map(|x| x.0).collect::<Vec<_>>(), [ids[0], ids[1]], "the remaining section keeps its slides");
         assert!(st.selection.slides.iter().all(|x| st.doc.slide_index(*x).is_some()), "the selection names only slides of the deck");
 
         s.execute("edit.undo", &json!({})).expect("undo");

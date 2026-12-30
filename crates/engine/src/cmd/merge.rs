@@ -53,8 +53,22 @@ fn area_of(doc: &snipedeck_model::Presentation, sel: &crate::Selection, s: &Shap
     let geo = snipedeck_render::shape_geometry(s, x.w, x.h);
     let a = x.affine();
     let mut out: Area = vec![];
-    for sp in geo.paths.iter().filter(|p| p.fill != snipedeck_geom::preset::FillMode::None) {
-        flatten(&sp.path, a, &mut out);
+    let filled = geo.paths.iter().filter(|p| p.fill != snipedeck_geom::preset::FillMode::None);
+    if filled.clone().any(|p| p.even_odd) {
+        // Convert each independently filled path to consistent exterior/hole winding before
+        // the operation combines the contours under its nonzero fill rule.
+        for sp in filled {
+            let mut contours = Area::new();
+            flatten(&sp.path, a, &mut contours);
+            if !contours.is_empty() {
+                let rule = if sp.even_odd { FillRule::EvenOdd } else { FillRule::NonZero };
+                out.extend(FloatOverlay::with_subj(&contours).overlay(OverlayRule::Subject, rule).into_iter().flatten());
+            }
+        }
+    } else {
+        for sp in filled {
+            flatten(&sp.path, a, &mut out);
+        }
     }
     out
 }
@@ -296,6 +310,9 @@ fn merge(s: &mut Session, p: &Value) -> Result<Value> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
+    use snipedeck_geom::{KurboShape as _, PathEl, Point};
     use snipedeck_model::{ShapeId, ShapeKind};
     use serde_json::json;
 

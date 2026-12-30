@@ -13,6 +13,7 @@ use crate::test_harness::{harness, harness_with};
 use crate::{Services, SlideApp};
 use craft::behavior::kurbo::{Point, Size};
 use craft::behavior::{Cursor, CursorIcon, PaintedCursor};
+use craft::web_host::link::{LinkError, LinkState, WindowLink};
 use snipedeck_anim::{ShowAction, ShowState, StepStamp, Timeline, TriggerPlay};
 use snipedeck_model::{Presentation, ShapeId};
 use egui::{Pos2, Rect, pos2, vec2};
@@ -1921,56 +1922,7 @@ fn disabling_presenter_view_keeps_the_audience_show_available() {
 #[test]
 fn remote_presenter_uses_the_audience_state_and_closes_with_the_show() {
     use craft::ui::runtime::commands::CommandSet;
-    use craft::web_host::link::{LinkError, LinkState, WindowLink};
-    use std::{cell::RefCell, rc::Rc};
-    #[derive(Default)]
-    struct Bridge {
-        opens: usize,
-        closes: usize,
-        commands: Vec<Command>,
-        last: Option<Snapshot>,
-        posts: Vec<(bool, bool, bool, bool, bool)>,
-        gone: bool,
-        ready: bool,
-    }
-    struct Mock(Rc<RefCell<Bridge>>);
-    impl WindowLink for Mock {
-        fn open(&mut self) -> Result<(), LinkError> {
-            let mut bridge = self.0.borrow_mut();
-            bridge.opens += 1;
-            bridge.gone = false;
-            bridge.ready = true;
-            Ok(())
-        }
-        fn state(&self) -> LinkState {
-            if self.0.borrow().gone { LinkState::Closed } else { LinkState::Open }
-        }
-        fn take(&mut self) -> Vec<String> {
-            std::mem::take(&mut self.0.borrow_mut().commands).into_iter().map(|command| command.to_payload()).collect()
-        }
-        fn take_ready(&mut self) -> bool {
-            std::mem::take(&mut self.0.borrow_mut().ready)
-        }
-        fn post(&mut self, payload: &str) -> Result<(), LinkError> {
-            let delta = SnapshotDelta::from_payload(payload).expect("the audience posts a bounded presenter delta");
-            let mut bridge = self.0.borrow_mut();
-            bridge.posts.push((
-                delta.snapshot.grid,
-                delta.current_changed,
-                delta.next_changed,
-                delta.snapshot.current.is_some(),
-                delta.snapshot.next.is_some(),
-            ));
-            bridge.last = Some(merge(bridge.last.as_ref(), delta));
-            Ok(())
-        }
-        fn close(&mut self) {
-            let mut bridge = self.0.borrow_mut();
-            bridge.closes += 1;
-            bridge.gone = true;
-        }
-    }
-    let bridge = Rc::new(RefCell::new(Bridge::default()));
+    let bridge = Rc::new(RefCell::new(PresenterBridge::default()));
     let mut session = snipedeck_engine::Session::with_new();
     session.execute("slide.new", &json!({})).unwrap();
     session.execute("slide.new", &json!({})).unwrap();

@@ -236,9 +236,17 @@ impl OpeningJobs {
         self.next_key = key;
         let path = path.to_owned();
         let host = host.clone();
-        let roots = snipedeck_engine::file_access::current();
         self.queue.submit(key, craft::host::queue::Priority::VISIBLE, move |_| {
-            snipedeck_engine::file_access::confine(roots.as_ref(), || {
+            let result = snipedeck_engine::file_access::confine(roots.as_ref(), || {
+                snipedeck_engine::file_access::check_read(&path)?;
+                let wanted = snipedeck_engine::io::same_file_key(&path);
+                if let Some((uid, Some(existing))) = snapshot.iter().find(|(_, existing)| {
+                    existing.as_deref().is_some_and(|existing| {
+                        snipedeck_engine::file_access::check_read(existing).is_ok() && snipedeck_engine::io::same_file_key(existing) == wanted
+                    })
+                }) {
+                    return Ok(OpenResult::AlreadyOpen(*uid, existing.clone()));
+                }
                 snipedeck_engine::cmd::file::read_presentation_file_with(
                     &path,
                     |path| host.files().read_metadata(std::path::Path::new(path)).map_err(|error| error.to_string()),
@@ -260,6 +268,7 @@ mod tests {
     use super::*;
     use crate::test_harness::{harness, harness_with};
     use craft::host::queue::{JobQueue, QueueOptions};
+    use craft::host::{Files as _, ScriptedFiles};
     use snipedeck_engine::Session;
     use egui::accesskit::Role;
     use egui_kittest::kittest::{NodeT as _, Queryable};

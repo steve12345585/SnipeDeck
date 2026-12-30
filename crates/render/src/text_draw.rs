@@ -179,7 +179,7 @@ pub(crate) fn draw_picture_bullets(
 
 /// Draw a laid-out text block with per-paragraph animation states.
 pub fn draw_layout_with(ctx: &mut RenderContext, l: &snipedeck_text::TextLayout, tr: Rect, m: Affine, paras: &[(usize, ParaState)]) {
-    draw_animated_layout(ctx, l, tr, m, paras, 0.0);
+    draw_animated_layout(ctx, l, tr, m, paras, 0.0, |_, _| {});
 }
 
 /// The layout already carries animated text colours; pass the same amount to any glyph's own palette.

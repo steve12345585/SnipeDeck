@@ -336,6 +336,7 @@ pub(crate) fn codec_name(c: &CodecConfig) -> String {
         CodecConfig::ProRes { .. } => "Apple ProRes".into(),
         CodecConfig::Jpeg { .. } => "Motion JPEG".into(),
         CodecConfig::Dnx { .. } => "DNxHD".into(),
+        CodecConfig::Cinepak { .. } => "Cinepak".into(),
         CodecConfig::Aac(_) => "AAC".into(),
         CodecConfig::Mp3 => "MP3".into(),
         CodecConfig::Pcm(_) => "PCM".into(),

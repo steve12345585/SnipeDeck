@@ -4,10 +4,11 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
+use snipedeck_color::ColorScheme;
 use snipedeck_geom::Size;
 use snipedeck_model::text::{Run, RunKind, TextBody};
-use snipedeck_model::theme::{builtin_color_schemes, builtin_font_schemes, builtin_format_schemes, builtin_themes};
-use snipedeck_model::{Background, Fill, PhType, Presentation, Shape, ShapeId, defaults};
+use snipedeck_model::theme::{FontScheme, Theme, builtin_color_schemes, builtin_font_schemes, builtin_format_schemes, builtin_themes};
+use snipedeck_model::{Background, Fill, Master, MasterId, MediaId, MediaItem, PhType, Presentation, Shape, ShapeId, defaults};
 use serde_json::{Value, json};
 
 use super::{

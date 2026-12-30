@@ -154,7 +154,7 @@ fn pixel_size(doc: &snipedeck_model::Presentation, width_pts: f32) -> (u32, u32)
 type TexKey = (u64, u64, usize, u32, u32, bool, &'static str);
 
 fn slide_image(doc: &snipedeck_model::Presentation, key: TexKey) -> egui::ColorImage {
-    let (_, _, slide, w, h, grayscale) = key;
+    let (_, _, slide, w, h, grayscale, _) = key;
     let img = snipedeck_render::render_slide(
         doc,
         slide,

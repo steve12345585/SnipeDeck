@@ -34,8 +34,14 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
     let mut fields = DialogFields::new();
     fields.set("schemeName", params.get("name").and_then(Value::as_str).unwrap_or("Custom"));
     for slot in SchemeSlot::THEME {
-        let raw = params.get("colors").and_then(|colors| colors.get(slot.xml_name())).and_then(Value::as_str).unwrap_or("000000");
-        fields.set(slot.xml_name(), hex(snipedeck_color::Rgba::from_hex(raw).unwrap_or(snipedeck_color::Rgba::BLACK)));
+        let fallback = active.map_or(snipedeck_color::Rgba::BLACK, |scheme| scheme.get(slot));
+        let rgb = params
+            .get("colors")
+            .and_then(|colors| colors.get(slot.xml_name()))
+            .and_then(Value::as_str)
+            .and_then(snipedeck_color::Rgba::from_hex)
+            .unwrap_or(fallback);
+        fields.set(slot.xml_name(), hex(rgb));
     }
     HostedParamDialog::new(ctx, "themeColors", fields, |fields| {
         let colors = Param::custom("colors", "Colors", |ui, fields, context| {

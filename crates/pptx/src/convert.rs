@@ -741,6 +741,7 @@ fn run_props_to(r: &dm_text::RunProps) -> cd_text::RunProps {
         highlight: r.highlight.as_ref().map(color_ref_to),
         link: r.link.as_ref().map(hyperlink_to),
         hover: r.hover.as_ref().map(hyperlink_to),
+        own_effects: None,
         lang: r.lang.clone(),
         alt_lang: r.alt_lang.clone(),
         shadow: r.shadow.as_ref().map(shadow_to),
@@ -1743,6 +1744,8 @@ fn diagram_to(d: &snipedeck_model::Diagram) -> cd_dgm::Diagram {
         layout_xml: d.layout_xml.clone(),
         style_xml: d.style_xml.clone(),
         colors_xml: d.colors_xml.clone(),
+        font_size: None,
+        text_color: None,
     }
 }
 
@@ -1911,6 +1914,7 @@ fn shape_to(s: &snipedeck_model::Shape) -> craft_pptx::Shape {
         hover: s.hover.as_ref().map(hyperlink_to),
         tags: s.tags.clone(),
         raw_ext: s.raw_ext.clone(),
+        aspect_lock: None,
         diagram: s.diagram.as_ref().map(diagram_to),
     }
 }
@@ -2105,6 +2109,7 @@ pub(crate) fn master_to_craft(m: &snipedeck_model::Master) -> craft_pptx::Master
         layouts: m.layouts.iter().map(layout_to).collect(),
         color_map: m.color_map.clone(),
         preserve: m.preserve,
+        body_style_present: None,
         raw_ext: m.raw_ext.clone(),
     }
 }

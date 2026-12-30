@@ -497,7 +497,7 @@ impl Renderer {
             ShapeKind::Table(t) => {
                 // Rows grow with their text: what the cells cover, borders included.
                 let editing = f.opts.edit && f.opts.editing_text == Some(s.id);
-                let cells = table::draw(ctx, rctx, t, m, &f.fields, editing, |transform, bounds| {
+                let cells = table::draw(ctx, rctx, t, m, x.w, x.h, &f.fields, editing, |transform, bounds| {
                     self.track(transform, bounds);
                 });
                 self.track(m, cells.unwrap_or(Rect::new(0.0, 0.0, x.w, x.h)).inflate(2.0, 2.0));
@@ -817,7 +817,10 @@ impl Renderer {
             ShapeKind::Media(mc) => {
                 ctx.set_transform(m);
                 let bounds = Rect::new(0.0, 0.0, w, h);
-                if let Some(p) = mc.poster {
+                // A clip's own picture (a video's poster frame, an audio clip's icon) is all that
+                // shows; the built-in speaker or film glyph stands in when there is none. An audio
+                // clip whose picture can't be drawn keeps its speaker, so it can still be found.
+                let drawn = mc.poster.is_some_and(|p| {
                     let pf = snipedeck_model::style::PictureFill { media: p, crop: mc.crop, ..Default::default() };
                     ctx.push_clip_layer(outline);
                     let drawn = paint::picture(ctx, f.pres, &pf, bounds, m, None);

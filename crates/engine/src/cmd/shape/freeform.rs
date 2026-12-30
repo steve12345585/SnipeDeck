@@ -39,7 +39,7 @@ pub(super) fn connect(s: &mut Session, p: &Value) -> Result<Value> {
     // A tie goes to the lowest site index: an exact diagonal leaves a box from its bottom (site 2,
     // before the right side, 3) and enters the other at its top (0, before the left side, 1), and
     // shapes with one centre, where every direction is as good, both take site 0.
-    let facing = |v: &[snipedeck_geom::Point], c: snipedeck_geom::Point, dx: f64, dy: f64| {
+    let site_cos = |v: &[snipedeck_geom::Point], c: snipedeck_geom::Point, dx: f64, dy: f64| {
         let len = dx.hypot(dy).max(1e-9);
         v.iter()
             .map(|q| {

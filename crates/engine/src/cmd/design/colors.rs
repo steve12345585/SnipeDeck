@@ -181,6 +181,10 @@ fn apply_fonts(s: &mut Session, next: FontScheme) -> Result<Value> {
     ok()
 }
 
+fn opened_schemes<'a>(s: &'a Session, command: &str) -> Result<(&'a ColorScheme, &'a FontScheme)> {
+    s.doc()?.opened_design_schemes().ok_or_else(|| bad(command, "no opened theme schemes for this master"))
+}
+
 fn current_fonts(s: &Session) -> Result<snipedeck_model::theme::FontScheme> {
     let st = s.doc()?;
     let mi = master_index(&st.doc, &st.selection);

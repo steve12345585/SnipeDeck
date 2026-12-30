@@ -13,6 +13,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// What Help > Check for Updates… answers in Nightly, which Snipe Hub updates.
 pub(crate) const NIGHTLY_UPDATES: &str = "SnipeDeck Nightly is updated by Snipe Hub";
+const FLATPAK_UPDATES: &str = "Update SnipeDeck using your software manager or run flatpak update outside the sandbox. For a standalone .flatpak bundle without an update remote, download the newer bundle and install it outside the sandbox with flatpak install --user --reinstall <new-file.flatpak>.";
 
 pub(crate) struct Runtime {
     /// Managed installs keep only their notice, without even the constructor's version-override

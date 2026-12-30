@@ -529,6 +529,16 @@ fn ctx_xfrm(doc: &snipedeck_model::Presentation, sel: &crate::Selection, shape: 
 
 /// Run `f` on each target shape (copy-on-write), materialising inherited boxes first.
 pub(crate) fn edit_shapes(s: &mut Session, p: &Value, cmd: &str, f: impl Fn(&mut snipedeck_model::Shape) -> Result<()>) -> Result<Value> {
+    edit_shapes_inner(s, p, cmd, false, f)
+}
+
+fn edit_shapes_inner(
+    s: &mut Session,
+    p: &Value,
+    cmd: &str,
+    reroute_target: bool,
+    f: impl Fn(&mut snipedeck_model::Shape) -> Result<()>,
+) -> Result<Value> {
     let mut ids = targets(s, p)?;
     if ids.is_empty() {
         return Err(bad(cmd, "no shapes selected"));
@@ -541,8 +551,8 @@ pub(crate) fn edit_shapes(s: &mut Session, p: &Value, cmd: &str, f: impl Fn(&mut
         // The boxes are read from the shapes in place: no copy of a shape (and its text) per id.
         let boxes: std::collections::HashMap<ShapeId, Xfrm> = ids
             .iter()
-            .filter_map(|id| current_shapes(doc, sel).and_then(|v| snipedeck_model::find_shape(v, *id)))
-            .map(|sh| (sh.id, xfrm_of(doc, sel, sh)))
+            .filter_map(|id| current_shapes(doc, &target).and_then(|v| snipedeck_model::find_shape(v, *id)))
+            .map(|sh| (sh.id, xfrm_of(doc, &target, sh)))
             .collect();
         let shapes = crate::shapes_mut(doc, &target).ok_or_else(|| bad(cmd, "no slide"))?;
         let mut n = 0;

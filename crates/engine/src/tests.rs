@@ -1963,8 +1963,8 @@ fn txt_export_replaces_a_lone_cr_with_a_space() {
 }
 
 #[test]
-fn save_as_txt_uses_crlf() {
-    let dir = std::env::temp_dir().join(format!("snipedeck-save-txt-{}", std::process::id()));
+fn txt_export_with_inferred_format_uses_crlf() {
+    let dir = std::env::temp_dir().join(format!("snipedeck-export-txt-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::new();
@@ -4928,6 +4928,65 @@ fn edit_points_right_click_on_a_handle_keeps_the_picked_vertex() {
     assert_eq!((s.tool.edit_segment, s.tool.edit_vertex), (None, Some((path, index))));
 }
 
+/// #2576: reopening a file that is already open shows the open copy, unsaved edits and all,
+/// instead of a second clean copy read from disk.
+#[test]
+fn opening_an_already_open_file_shows_the_open_copy_with_its_edits() {
+    let mut s = session();
+    let dir = std::env::temp_dir().join(format!("snipedeck-already-open-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    let path = dir.join("deck.snipedeck").to_string_lossy().into_owned();
+    s.execute("file.saveAs", &json!({"path": path})).unwrap();
+    s.execute("shape.insert", &json!({"preset": "rect", "rect": [10, 10, 100, 50]})).unwrap();
+    let shapes = s.doc().unwrap().doc.slides[0].shapes.len();
+
+    // Another spelling of the same file still matches, and keeps the unsaved edit.
+    let other = dir.join("sub").join("..").join("deck.snipedeck").to_string_lossy().into_owned();
+    let r = s.execute("file.open", &json!({"path": other})).unwrap();
+    assert_eq!(r["alreadyOpen"], true, "{r}");
+    assert_eq!(s.documents().len(), 1, "no second copy");
+    assert_eq!(s.doc().unwrap().doc.slides[0].shapes.len(), shapes, "the unsaved edit is kept");
+    for key in ["document", "slides", "missingFonts", "damagedMedia", "lostSlides", "importWarnings", "title", "path"] {
+        assert!(r.get(key).is_some(), "{key} missing from {r}");
+    }
+    assert!(r["damagedMedia"].is_array(), "{r}");
+
+    // A different file with the same name opens as its own document.
+    let twin = dir.join("sub").join("deck.snipedeck");
+    std::fs::write(&twin, std::fs::read(&path).unwrap()).unwrap();
+    let r = s.execute("file.open", &json!({"path": twin.to_string_lossy()})).unwrap();
+    assert!(r.get("alreadyOpen").is_none(), "{r}");
+    assert_eq!(s.documents().len(), 2, "a different file is a different document");
+
+    // Opening the first one again activates it, not the newer document.
+    let r = s.execute("file.open", &json!({"path": path})).unwrap();
+    assert_eq!(r["alreadyOpen"], true, "{r}");
+    assert_eq!(r["document"], 0, "{r}");
+    assert_eq!(s.active_index(), Some(0), "the open copy is shown");
+
+    // The listing names both open documents, with their state.
+    let list = s.execute("file.list", &json!({})).unwrap();
+    let docs = list["documents"].as_array().unwrap();
+    assert_eq!(docs.len(), 2, "{list}");
+    assert_eq!(docs[0]["index"], 0, "{list}");
+    assert_eq!(docs[0]["path"], json!(path), "{list}");
+    assert_eq!(docs[0]["dirty"], true, "{list}");
+    assert_eq!(docs[0]["active"], true, "{list}");
+    assert_eq!(docs[1]["active"], false, "{list}");
+
+    // A path outside the automation read root is refused even when it is open.
+    let root = dir.join("root");
+    std::fs::create_dir_all(&root).unwrap();
+    let roots = crate::file_access::AutomationRoots::new(std::slice::from_ref(&root), &[]).unwrap().unwrap();
+    let refused = crate::file_access::confine(Some(&roots), || s.execute("file.open", &json!({"path": path})));
+    assert!(refused.is_err(), "an open path outside the read root is still refused: {refused:?}");
+    let enclosing = crate::file_access::AutomationRoots::new(std::slice::from_ref(&dir), &[]).unwrap().unwrap();
+    let inside = crate::file_access::confine(Some(&enclosing), || s.execute("file.open", &json!({"path": path})));
+    assert_eq!(inside.unwrap()["alreadyOpen"], true, "a path inside the read root still opens the open copy");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// #392: a `.snipedeck` whose embedded picture is damaged opens as an untitled "(Repaired)"
 /// copy with a message, so Save can't overwrite the original with the empty media.
 #[test]
@@ -7021,8 +7080,42 @@ fn double_clicking_a_capped_freeform_keeps_its_vertices() {
     let result = s.pointer(ev(PointerKind::DoubleClick, excess)).unwrap();
     let id = ShapeId(result["id"].as_u64().unwrap() as u32);
     let st = s.doc().unwrap();
-    let snipedeck_model::Geom::Custom { paths } = &st.shapes().last().unwrap().geom else { panic!("no freeform") };
-    assert_eq!(paths[0].d.matches(" L ").count(), point_cap - 1);
+    let snipedeck_model::Geom::Custom { paths } = &st.shape(id).unwrap().geom else { panic!("no freeform") };
+    assert_eq!(paths[0].d.matches(" L ").count(), tools::MAX_GESTURE_POINTS - 1);
+    assert!(paths[0].d.ends_with(" L 700 350 L 701 350"), "double-click must retain both dense tail vertices");
+    assert!(!s.tool.drawing_freeform());
+    assert!(s.tool.path_preview.is_empty());
+    assert_eq!(st.history.undo.len(), undo + 1);
+    s.execute("edit.undo", &json!({})).unwrap();
+    assert_eq!(s.doc().unwrap().shapes().len(), before);
+}
+
+#[test]
+fn cancelling_a_capped_freeform_drag_preserves_the_document() {
+    use snipedeck_geom::Point;
+
+    let mut s = session();
+    let st = s.doc().unwrap();
+    let (revision, undo) = (st.revision, st.history.undo.len());
+    let doc = st.doc.clone();
+    let ev = |kind, p: Point| PointerEvent { kind, x: p.x, y: p.y, mods: Default::default(), tol: 3.0, pressure: None };
+    let last = Point::new(704.0, 350.0);
+    s.set_tool(ToolKind::Shape { preset: "freeform".into() });
+    s.pointer(ev(PointerKind::Down, Point::new(40.0, 40.0))).unwrap();
+    tools::seed_freeform_below_point_cap(&mut s.tool, Point::new(700.0, 350.0));
+    s.pointer(ev(PointerKind::Drag, last)).unwrap();
+    s.pointer(ev(PointerKind::Drag, Point::new(708.0, 350.0))).unwrap();
+    assert_eq!(s.tool.path_preview.len(), tools::MAX_GESTURE_POINTS);
+    assert_eq!(s.tool.path_preview.last(), Some(&last));
+
+    s.cancel_drag();
+    s.pointer(ev(PointerKind::Up, last)).unwrap();
+    assert!(!s.tool.drawing_freeform());
+    assert!(s.tool.path_preview.is_empty());
+    let st = s.doc().unwrap();
+    assert!(std::sync::Arc::ptr_eq(&st.doc, &doc));
+    assert_eq!(st.revision, revision);
+    assert_eq!(st.history.undo.len(), undo);
 }
 
 #[test]
@@ -9507,7 +9600,7 @@ fn supported_paths_still_save() {
     let dir = std::env::temp_dir().join(format!("snipedeck-save-ok-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    for (name, magic) in [("a.pptx", b"PK".as_slice()), ("a.snipedeck", b"PK".as_slice()), ("a.txt", b"")] {
+    for name in ["a.pptx", "a.potx", "a.ppsx", "a.snipedeck"] {
         let mut s = Session::new();
         sample::open_sample(&mut s).unwrap();
         let path = dir.join(name).to_string_lossy().to_string();
@@ -9556,8 +9649,8 @@ fn existing_unsupported_destination_is_untouched() {
 }
 
 #[test]
-fn explicit_txt_format_is_allowed_for_a_txt_path() {
-    let dir = std::env::temp_dir().join(format!("snipedeck-save-txt-alias-{}", std::process::id()));
+fn explicit_txt_format_is_allowed_for_a_txt_export_path() {
+    let dir = std::env::temp_dir().join(format!("snipedeck-export-txt-alias-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Session::new();
@@ -9858,15 +9951,7 @@ fn smartart_colors_layout_and_style_answer_the_regenerated_ids() {
     ] {
         let a = s.execute(cmd, &params).unwrap();
         assert_eq!(a["id"], gid, "{cmd}: {a}");
-        let st = s.doc().unwrap();
-        let g = st
-            .doc
-            .slides
-            .iter()
-            .find_map(|sl| snipedeck_model::find_shape(&sl.shapes, snipedeck_model::ShapeId(gid.as_u64().unwrap() as u32)))
-            .unwrap();
-        let snipedeck_model::ShapeKind::Group { children, .. } = &g.kind else { panic!("group") };
-        let kids: Vec<u32> = children.iter().map(|c| c.id.0).collect();
+        let kids = smartart_child_ids(&s, &gid);
         assert_eq!(a["ids"], json!(kids), "{cmd}: {a}");
     }
 }

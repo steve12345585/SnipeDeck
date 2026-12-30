@@ -50,8 +50,8 @@ fn show_media(media: &mut MediaHost, show: &mut Show, doc_uid: u64, doc: &Presen
     }
     if let Some(sound_id) = sound {
         // Loop Until Next Sound: it repeats until another slide's sound or Stop Previous Sound.
-        let clip = snipedeck_model::MediaClip { media, volume: 1.0, loop_play: sound_loop, ..Default::default() };
-        app.media.play(doc_uid, doc, TRANSITION_SOUND, &clip, None, crate::media::Owner::Show);
+        let clip = snipedeck_model::MediaClip { media: sound_id, volume: 1.0, loop_play: sound_loop, ..Default::default() };
+        media.play(doc_uid, doc, TRANSITION_SOUND, &clip, None, Owner::Show);
     }
     if !transition_only && let Some(i) = cur {
         for (id, _, clip) in crate::media::slide_media(doc, i) {

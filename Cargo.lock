@@ -7648,6 +7648,7 @@ version = "0.20.4"
 dependencies = [
  "chrono",
  "craft",
+ "image",
  "snipedeck-color",
  "snipedeck-fonts",
  "snipedeck-geom",

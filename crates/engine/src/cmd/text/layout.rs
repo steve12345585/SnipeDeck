@@ -42,7 +42,7 @@ pub(crate) fn fit_text_box_in(s: &mut Session, id: ShapeId, selection: &Selectio
     // Change the box in place without an extra undo step (it is part of the edit).
     let st = s.doc_mut()?;
     let mut d = (*st.doc).clone();
-    if let Some(list) = crate::shapes_mut(&mut d, &st.selection)
+    if let Some(list) = crate::shapes_mut(&mut d, &sel)
         && let Some(target) = snipedeck_model::find_shape_mut(list, id)
     {
         target.xfrm = Some(nx);
@@ -82,7 +82,7 @@ fn fit_shrink_scale(s: &mut Session, id: ShapeId, selection: &Selection) -> Resu
     // Change the body in place without an extra undo step (it is part of the edit).
     let st = s.doc_mut()?;
     let mut d = (*st.doc).clone();
-    let stored = if let Some(list) = crate::shapes_mut(&mut d, &st.selection)
+    let stored = if let Some(list) = crate::shapes_mut(&mut d, &sel)
         && let Some(target) = snipedeck_model::find_shape_mut(list, id)
         && let Some(t) = target.text.as_mut()
         && let Some(AutoFit::Shrink { font_scale, line_reduction }) = &mut t.body.autofit

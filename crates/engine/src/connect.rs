@@ -2,7 +2,7 @@
 //! connectors whenever the shapes they connect move, resize or rotate.
 
 use snipedeck_geom::{Affine, Point, Rect, Xfrm};
-use snipedeck_model::{Presentation, Shape, ShapeId, ShapeKind};
+use snipedeck_model::{Geom, Presentation, Shape, ShapeId, ShapeKind};
 
 use crate::Selection;
 use crate::cmd::xfrm_of;

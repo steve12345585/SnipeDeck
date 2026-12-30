@@ -197,10 +197,10 @@ pub(super) fn save_as(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs:
     });
     if Button::new(if download { tl!("Download") } else { tl!("Save") }).variant(Variant::PRIMARY).tooltip(hint).show(ui).clicked() {
         let format = bs.file_type;
-        let result = if matches!(format, "pptx" | "snipedeck") {
-            app.backstage_save_as(format, bs.instance.clone())
-        } else {
-            app.backstage_export_as(format, json!({}), bs.instance.clone())
+        let result = match format {
+            "pptx" | "snipedeck" => app.backstage_save_as(format, bs.instance.clone()),
+            "pdf" => app.backstage_export_as(format, pdf_resolution(json!({}), bs.smaller_pdf), bs.instance.clone()),
+            _ => app.backstage_export_as(format, json!({}), bs.instance.clone()),
         };
         match result {
             SaveOutcome::Saved | SaveOutcome::Downloaded => out.close = true,
@@ -237,10 +237,12 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
             if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built SnipeDeck.", true) {
                 let _ = app.run("app.about", json!({}));
             }
-            for (label, url) in
-                [("Join our community on Discord", snipedeck_engine::links::DISCORD), ("Support Forums", snipedeck_engine::links::FORUM), ("Source on GitHub", snipedeck_engine::links::GITHUB)]
-            {
-                Link::new(tl!(label)).url(url).show(ui);
+            if !app.hide_about_community_link {
+                for (label, url) in
+                    [("Join our community on Discord", snipedeck_engine::links::DISCORD), ("Support Forums", snipedeck_engine::links::FORUM)]
+                {
+                    Link::new(tl!(label)).url(url).show(ui);
+                }
             }
             Link::new(tl!("Source on GitHub")).url(snipedeck_engine::links::GITHUB).show(ui);
         });

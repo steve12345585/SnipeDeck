@@ -66,14 +66,39 @@ impl SlideApp {
         if self.show.is_none()
             && let Some(d) = self.session.active()
         {
-            let here: Vec<snipedeck_model::ShapeId> = if d.selection.target == snipedeck_engine::Target::Slides {
-                media::slide_media(&d.doc, d.selection.slide).into_iter().map(|m| m.0).collect()
-            } else {
-                vec![]
-            };
-            let gone: Vec<_> =
-                self.media.ids().into_iter().filter(|id| !here.contains(id) && self.media.owner(*id) == Some(media::Owner::Editor)).collect();
-            for id in gone {
+            let (slide, selected) = editor_place(&d.doc, &d.selection);
+            let here: Vec<snipedeck_model::ShapeId> =
+                if slide.is_some() { media::slide_media(&d.doc, d.selection.slide).into_iter().map(|m| m.0).collect() } else { vec![] };
+            let mut stop = vec![];
+            let editor: Vec<_> = self.media.ids().into_iter().filter(|id| self.media.owner(*id) == Some(media::Owner::Editor)).collect();
+            for id in &editor {
+                let play = self.media.play_count(*id).unwrap_or(0);
+                // A clip is judged against the slide it started on and the selection since its
+                // last tick (at first the one it started with), so a script that changes slide or
+                // selection and plays in one batch keeps its playback.
+                match self.media_seen.get_mut(id) {
+                    Some((p, was_slide, was_selected)) if *p == play => {
+                        // Another slide's clip can have the same shape id: a slide change stops it.
+                        let left = *was_slide != slide;
+                        // A selection change stops the clips it deselected. One played without
+                        // selecting it (media.play from the CLI or MCP) plays on until then.
+                        let deselected = *was_selected != selected && !selected.contains(id);
+                        if left || deselected || !here.contains(id) {
+                            stop.push(*id);
+                        } else {
+                            // Playing on: later changes are measured from here, so selecting the
+                            // clip and then deselecting it stops it even if the selection is back
+                            // where it started.
+                            *was_selected = selected.clone();
+                        }
+                    }
+                    _ if !here.contains(id) => stop.push(*id),
+                    _ => {
+                        self.media_seen.insert(*id, (play, slide, selected.clone()));
+                    }
+                }
+            }
+            for id in stop {
                 self.media.stop(id);
             }
             self.media_seen.retain(|id, _| editor.contains(id) && self.media.status(*id).is_some());

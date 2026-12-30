@@ -8,7 +8,7 @@ use craft::ui::primitives::{
     ContentPainterCx, LoadedPicture, Priority, Revision, StateLook, ThumbPaint, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails,
 };
 use craft::ui::runtime::env::Label;
-use craft::ui::tile_grid::{CaptionPlace, ColumnRule, Tile, TileGrid, TilePartEvent};
+use craft::ui::tile_grid::{CaptionPlace, ColumnRule, PictureEdge, Tile, TileGrid, TilePartEvent};
 use snipedeck_engine::Selection;
 use snipedeck_model::Presentation;
 use egui::Rect;
