@@ -4,7 +4,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use craft::host::{PickId, PickRequest, Picked, WriteIntent};
-use snipedeck_engine::cmd::file::{WRITABLE_EXTENSIONS, format_for_path, mark_saved_snapshot, save_bytes, writable_format_for_path};
+use snipedeck_engine::cmd::file::{
+    WRITABLE_EXTENSIONS, format_for_path, is_presentation_save_format, mark_saved_snapshot, presentation_save_format, save_bytes,
+};
 use snipedeck_model::Presentation;
 
 use super::{FilePlace, FilePurpose, FileTarget, LocatedPlace, RECENT_MAX, SlideApp, Target, UiRequest, Value, ViewMode, json, media};
@@ -267,7 +269,12 @@ impl SlideApp {
             "rtf" => ("rtf", "rtf", false),
             "snipedeck" => ("snipedeck", "snipedeck", false),
             "gif" => ("gif", "gif", false),
-            other => return self.file_failure(format!("SnipeDeck can't export “{other}”")),
+            other => {
+                let message = crate::i18n::Message::Fmt("SnipeDeck can't export “{format}”", vec![("format", other.to_string())]);
+                let reason = message.english();
+                self.set_status_message(message);
+                return SaveOutcome::Failed(reason);
+            }
         };
         let suggested = self.suggested_name(ext);
         let files = match format {
@@ -439,12 +446,21 @@ impl SlideApp {
         args["slides"] = json!(picked);
         let result = match self.reuse_target {
             Some(target) if !self.viewing_target(&target) => self.execute_on_target(&target, "Reuse Slides", "slide.reuse", &args, &[]),
-            _ => self.session.execute("slide.reuse", &args).map(|_| ()).map_err(|e| e.to_string()),
+            _ => self.session.execute("slide.reuse", &args).map_err(|e| e.to_string()),
         };
         match result {
-            Ok(()) => {
+            Ok(out) => {
                 self.reuse_target = None;
-                self.set_status_message(crate::i18n::Message::Count(picked.len() as u64, "Inserted {n} slide", "Inserted {n} slides"));
+                let lost = out.get("lostLinks").and_then(Value::as_u64).unwrap_or(0);
+                self.set_status_message(if lost > 0 {
+                    crate::i18n::Message::Count(
+                        lost,
+                        "Removed {n} link to a slide that was not reused",
+                        "Removed {n} links to slides that were not reused",
+                    )
+                } else {
+                    crate::i18n::Message::Count(picked.len() as u64, "Inserted {n} slide", "Inserted {n} slides")
+                });
                 Ok(())
             }
             Err(e) => {
@@ -499,8 +515,8 @@ impl SlideApp {
         if self.document_save_pending(uid) {
             return self.file_failure("A save of this presentation is still waiting".into());
         }
-        let ext = if format == "pptx" { "pptx" } else { "snipedeck" };
-        let name = self.suggested_name(ext);
+        let ext = if is_presentation_save_format(format) { format } else { "snipedeck" };
+        let name = suggested.to_owned();
         let bytes = match save_bytes(&snapshot, ext) {
             Ok(bytes) => bytes,
             Err(e) => return self.file_failure(e.to_string()),
@@ -544,9 +560,10 @@ impl SlideApp {
         let shown = name.unwrap_or("Presentation");
         let named = name.is_some_and(|n| is_presentation_name(&n.to_ascii_lowercase()));
         let opened = snipedeck_engine::cmd::file::loaded_file(shown, bytes).and_then(|mut f| {
-            // `file.adopt` keeps the path only for a native file; a name the page didn't send
-            // for a presentation must not become one.
-            f.native &= named;
+            // `file.adopt` only retains a presentation path when the page supplied such a name.
+            if !named {
+                f.format = None;
+            }
             let token = self.session.stage_loaded(f);
             self.session.execute("file.adopt", &json!({"path": shown, "token": token}))
         });
@@ -699,7 +716,7 @@ impl SlideApp {
         let result = if cmd == "file.openBytes" || (self.viewing_target(&target) && !captures_shapes(&cmd) && cmd != "transition.sound") {
             self.session.execute(&cmd, &params).map(|_| ()).map_err(|e| e.to_string())
         } else {
-            self.execute_on_target(&target, name, &cmd, &params, &slides)
+            self.execute_on_target(&target, name, &cmd, &params, &slides).map(|_| ())
         };
         match result {
             Err(e) if cmd == "file.openBytes" => self.notify(e),
@@ -710,7 +727,7 @@ impl SlideApp {
     }
 
     /// Run on the captured place and slide selection, restoring the user's current view afterward.
-    /// A missing document or slide cancels the file.
+    /// A missing document or slide cancels the file. Returns the command's result.
     fn execute_on_target(
         &mut self,
         target: &FileTarget,
@@ -718,10 +735,10 @@ impl SlideApp {
         cmd: &str,
         params: &Value,
         slides: &[snipedeck_model::SlideId],
-    ) -> Result<(), String> {
+    ) -> Result<Value, String> {
         let FileTarget::Document { doc, place } = target else {
             self.session.execute("file.new", &json!({})).map_err(|e| e.to_string())?;
-            return self.session.execute(cmd, params).map(|_| ()).map_err(|e| e.to_string());
+            return self.session.execute(cmd, params).map_err(|e| e.to_string());
         };
         let Some(idx) = self.session.documents().iter().position(|d| d.uid == *doc) else {
             return Err(format!("{name} was not applied: the presentation it was chosen for is closed"));
@@ -747,7 +764,7 @@ impl SlideApp {
             st.selection.text = None;
             st.selection.cells = None;
         }
-        let result = self.validate_file_shapes(cmd, params).and_then(|()| self.session.execute(cmd, params).map(|_| ()).map_err(|e| e.to_string()));
+        let result = self.validate_file_shapes(cmd, params).and_then(|()| self.session.execute(cmd, params).map_err(|e| e.to_string()));
         if let (Some(mut sel), Some(st)) = (saved, self.session.active_mut()) {
             // Restore A before reactivating B; insertion can have shifted A's viewed slide.
             if let Some(i) = viewed.and_then(|id| st.doc.slide_index(id)) {
@@ -903,7 +920,10 @@ impl SlideApp {
             // A file SnipeDeck can't write (.pptm, a legacy .slidecraft …) is never written in
             // place: Save asks for a new file instead, as an untitled document's Save does.
             let ext = Path::new(&name).extension().unwrap_or_default().to_string_lossy();
-            self.set_status(format!("SnipeDeck can't save {original} in its file type; choose a name to save a copy as .{ext}"));
+            self.set_status_message(crate::i18n::Message::Fmt(
+                "SnipeDeck can't save {original} in its file type; choose a name to save a copy as .{ext}",
+                vec![("original", original.to_string()), ("ext", ext.to_string())],
+            ));
             own = None;
         }
         let bytes = match save_bytes(&snapshot, format) {
@@ -1163,31 +1183,24 @@ impl SlideApp {
     }
 }
 
-fn is_presentation_save_format(format: &str) -> bool {
-    matches!(format, "snipedeck" | "pptx" | "potx" | "ppsx")
-}
+/// The name and format for Save, plus the original filename when it needs a separate destination.
+/// If the original suffix cannot be written, use the detected family to suggest a copy.
+pub(crate) fn save_target(doc: &snipedeck_engine::DocState) -> (String, &'static str, Option<String>) {
+    use snipedeck_engine::cmd::file::OpenedFileFormat;
 
-fn presentation_save_format(path: &str) -> Option<&'static str> {
-    writable_format_for_path(path).filter(|format| is_presentation_save_format(format))
-}
-
-/// The file name Save writes or suggests for a document at `path` titled `title`, the format it
-/// is written in, and, when the file at `path` can't be saved as a presentation, that file's
-/// name: Save never writes it in place but asks for `<title>.pptx` (`<title>.snipedeck` for a
-/// legacy `.slidecraft`) instead. An untitled document is suggested `<title>.snipedeck`.
-pub(crate) fn save_target(path: Option<&str>, title: &str) -> (String, &'static str, Option<String>) {
-    let Some(current) = path.and_then(|p| Path::new(p).file_name()).map(|n| n.to_string_lossy().into_owned()) else {
-        let name = format!("{title}.snipedeck");
-        let format = format_for_path(&name);
-        return (name, format, None);
+    let Some(current) = doc.path.as_deref().and_then(|p| Path::new(p).file_name()).map(|n| n.to_string_lossy().into_owned()) else {
+        return (format!("{}.snipedeck", doc.title()), "snipedeck", None);
     };
     match presentation_save_format(&current) {
         Some(format) => (current, format, None),
         None => {
-            let ext = if current.to_ascii_lowercase().ends_with(".slidecraft") { "snipedeck" } else { "pptx" };
-            let name = format!("{title}.{ext}");
-            let format = format_for_path(&name);
-            (name, format, Some(current))
+            let format = match doc.opened_format {
+                Some(OpenedFileFormat::SnipeDeck) => "snipedeck",
+                Some(OpenedFileFormat::OpenXml) => "pptx",
+                None if current.to_ascii_lowercase().ends_with(".slidecraft") => "snipedeck",
+                None => "pptx",
+            };
+            (format!("{}.{format}", doc.title()), format, Some(current))
         }
     }
 }
