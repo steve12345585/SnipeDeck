@@ -429,7 +429,7 @@ fn typing_resizes_only_text_boxes_set_to_fit_their_text() {
         if unset {
             s.edit(|doc, sel| {
                 let shapes = crate::shapes_mut(doc, sel).unwrap();
-                deckcraft_model::find_shape_mut(shapes, ShapeId(id as u32)).unwrap().text.as_mut().unwrap().body.autofit = None;
+                snipedeck_model::find_shape_mut(shapes, ShapeId(id as u32)).unwrap().text.as_mut().unwrap().body.autofit = None;
                 Ok(())
             })
             .unwrap();
@@ -9946,7 +9946,7 @@ fn insert_smartart_answers_the_generated_shape_ids() {
 /// depicts the rewritten bitmap; a command that changes nothing keeps it.
 #[test]
 fn bitmap_rewrites_drop_the_retained_svg() {
-    use deckcraft_model::ShapeKind;
+    use snipedeck_model::ShapeKind;
     let mut img = image::RgbaImage::new(80, 60);
     for (x, y, p) in img.enumerate_pixels_mut() {
         let (dx, dy) = (f64::from(x) - 40.0, f64::from(y) - 30.0);
@@ -9991,7 +9991,7 @@ fn bitmap_rewrites_drop_the_retained_svg() {
 
 #[test]
 fn restoring_the_artistic_original_drops_the_stale_svg() {
-    use deckcraft_model::ShapeKind;
+    use snipedeck_model::ShapeKind;
     let mut img = image::RgbaImage::new(80, 60);
     for (x, y, p) in img.enumerate_pixels_mut() {
         let (dx, dy) = (f64::from(x) - 40.0, f64::from(y) - 30.0);

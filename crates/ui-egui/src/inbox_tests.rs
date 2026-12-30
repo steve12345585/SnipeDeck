@@ -328,8 +328,8 @@ fn reuse_slides_reports_links_removed_to_slides_left_behind() {
         let shape = source.execute("shape.insert", &json!({"preset": "rect", "rect": [20, 20, 100, 80]})).unwrap()["id"].clone();
         source.execute("insert.hyperlink", &json!({"id": shape, "slide": 2})).unwrap();
     }
-    let bytes = deckcraft_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "deckcraft").unwrap();
-    let params = json!({"name": "source.deckcraft", "data": deckcraft_engine::cmd::base64_encode(&bytes)});
+    let bytes = snipedeck_engine::cmd::file::save_bytes(&source.doc().unwrap().doc, "snipedeck").unwrap();
+    let params = json!({"name": "source.snipedeck", "data": snipedeck_engine::cmd::base64_encode(&bytes)});
     for switch_document in [false, true] {
         for (picked, lost) in [(&[0usize][..], 1u64), (&[0, 1], 2), (&[2], 0)] {
             let (mut h, files) = setup();
@@ -339,7 +339,7 @@ fn reuse_slides_reports_links_removed_to_slides_left_behind() {
             if switch_document {
                 app.session.execute("file.new", &json!({})).unwrap();
             }
-            deliver(&files, ticket, "source.deckcraft", bytes.clone());
+            deliver(&files, ticket, "source.snipedeck", bytes.clone());
             app.take_file_answers();
             app.reuse_slides(&params, false, picked).unwrap();
             let shown = app.status_message.clone().unwrap();

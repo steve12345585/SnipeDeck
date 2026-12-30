@@ -282,7 +282,7 @@ fn equation_dialog_notes_plain_text_insertion() {
 #[test]
 fn language_dialog_exposes_selected_listbox_option() {
     use egui::accesskit::Role;
-    let mut session = deckcraft_engine::Session::with_new();
+    let mut session = snipedeck_engine::Session::with_new();
     session.execute("slide.layout", &json!({"layout": "blank"})).unwrap();
     session.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 400, 100], "text": "hello"})).unwrap();
     session.execute("format.language", &json!({"lang": "en-GB"})).unwrap();
@@ -304,7 +304,7 @@ fn language_dialog_exposes_selected_listbox_option() {
 #[test]
 fn language_list_reveals_current_language_once_per_opening() {
     use egui::accesskit::Role;
-    let mut session = deckcraft_engine::Session::with_new();
+    let mut session = snipedeck_engine::Session::with_new();
     session.execute("slide.layout", &json!({"layout": "blank"})).unwrap();
     session.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 400, 100], "text": "hello"})).unwrap();
     session.execute("format.language", &json!({"lang": "en-GB"})).unwrap();
@@ -341,7 +341,7 @@ fn language_list_reveals_off_screen_current_language_on_open_and_keeps_wheel_scr
     // each one out of view depends on where it sits; a fixed direction would leave ar-SA in place.
     let tags: Vec<&str> = crate::squiggles::LANGS.iter().map(|(_, tag)| *tag).collect();
     for tag in ["pt-PT", "ar-SA"] {
-        let mut session = deckcraft_engine::Session::with_new();
+        let mut session = snipedeck_engine::Session::with_new();
         session.execute("slide.layout", &json!({"layout": "blank"})).unwrap();
         session.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 400, 100], "text": "hello"})).unwrap();
         session.execute("format.language", &json!({"lang": tag})).unwrap();
@@ -379,7 +379,7 @@ fn language_list_reveals_off_screen_current_language_on_open_and_keeps_wheel_scr
 #[test]
 fn language_list_keyboard_moves_the_lead_and_commits_the_new_language() {
     use egui::accesskit::Role;
-    let mut session = deckcraft_engine::Session::with_new();
+    let mut session = snipedeck_engine::Session::with_new();
     session.execute("slide.layout", &json!({"layout": "blank"})).unwrap();
     session.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 400, 100], "text": "hello"})).unwrap();
     session.execute("format.language", &json!({"lang": "en-GB"})).unwrap();

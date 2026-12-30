@@ -49,10 +49,10 @@ fn take_outline_shortcuts(ui: &mut Ui) -> (Vec<&'static str>, Vec<egui::Event>) 
 
 /// Applies the outline command `command` (`smartArt.promote` or `smartArt.demote`) to the node at `index`. False when
 /// it changes nothing, which is also when its button is disabled.
-fn apply_outline(nodes: &mut [deckcraft_model::DiagramNode], index: usize, command: &str) -> bool {
+fn apply_outline(nodes: &mut [snipedeck_model::DiagramNode], index: usize, command: &str) -> bool {
     match command {
-        "smartArt.promote" => deckcraft_engine::cmd::smartart::promote_node(nodes, index),
-        "smartArt.demote" => deckcraft_engine::cmd::smartart::demote_node(nodes, index),
+        "smartArt.promote" => snipedeck_engine::cmd::smartart::promote_node(nodes, index),
+        "smartArt.demote" => snipedeck_engine::cmd::smartart::demote_node(nodes, index),
         _ => false,
     }
 }
@@ -60,7 +60,7 @@ fn apply_outline(nodes: &mut [deckcraft_model::DiagramNode], index: usize, comma
 /// The button that takes focus when the activation of `command` leaves its own button disabled: a disabled egui
 /// widget drops focus, so Demote hands focus to Promote at the deepest level and Promote to Demote at level 0.
 /// `None` while the activated button stays enabled, and for commands that are not Promote or Demote.
-fn focus_after_activation(nodes: &[deckcraft_model::DiagramNode], index: usize, command: &str) -> Option<&'static str> {
+fn focus_after_activation(nodes: &[snipedeck_model::DiagramNode], index: usize, command: &str) -> Option<&'static str> {
     let other = match command {
         "smartArt.promote" => "smartArt.demote",
         "smartArt.demote" => "smartArt.promote",
@@ -78,17 +78,17 @@ fn focus_after_activation(nodes: &[deckcraft_model::DiagramNode], index: usize, 
 /// `smartArt.demote`), requested when the other button was activated and left disabled.
 fn pane_buttons(
     ui: &mut Ui,
-    nodes: &[deckcraft_model::DiagramNode],
+    nodes: &[snipedeck_model::DiagramNode],
     index: usize,
     take_focus: Option<&'static str>,
 ) -> Option<(&'static str, usize, bool)> {
     let can_promote = {
         let mut probe = nodes.to_vec();
-        deckcraft_engine::cmd::smartart::promote_node(&mut probe, index)
+        snipedeck_engine::cmd::smartart::promote_node(&mut probe, index)
     };
     let can_demote = {
         let mut probe = nodes.to_vec();
-        deckcraft_engine::cmd::smartart::demote_node(&mut probe, index)
+        snipedeck_engine::cmd::smartart::demote_node(&mut probe, index)
     };
     Row::new()
         .wrap(true)

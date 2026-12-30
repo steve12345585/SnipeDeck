@@ -1174,11 +1174,11 @@ mod tests {
     }
 
     /// The slides of every section, joined in section order.
-    fn section_order(s: &Session) -> Vec<deckcraft_model::SlideId> {
+    fn section_order(s: &Session) -> Vec<snipedeck_model::SlideId> {
         s.doc().expect("doc").doc.sections.iter().flat_map(|x| x.slides.iter().copied()).collect()
     }
 
-    fn slide_order(s: &Session) -> Vec<deckcraft_model::SlideId> {
+    fn slide_order(s: &Session) -> Vec<snipedeck_model::SlideId> {
         s.doc().expect("doc").doc.slides.iter().map(|x| x.id).collect()
     }
 
@@ -1228,7 +1228,7 @@ mod tests {
         let [a, b, u] = slide_order(&s)[..] else { panic!("three slides") };
         s.execute("slide.selectSlides", &json!({"indices": [0, 2]})).expect("select");
         let r = s.execute("slide.duplicate", &json!({})).expect("dup");
-        let ids: Vec<deckcraft_model::SlideId> = serde_json::from_value(r["ids"].clone()).expect("ids");
+        let ids: Vec<snipedeck_model::SlideId> = serde_json::from_value(r["ids"].clone()).expect("ids");
         let [a2, u2] = ids[..] else { panic!("two copies") };
         let st = s.doc().expect("doc");
         assert_eq!(slide_order(&s), [a, b, a2, u, u2]);

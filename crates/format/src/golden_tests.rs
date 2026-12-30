@@ -1,5 +1,5 @@
 //! Byte-for-byte checks on the `.snipedeck` package. The files in `tests/golden` were written by
-//! the format code as it was before the package layer moved to `craft_deckcraft_format`
+//! the format code as it was before the package layer moved to `craft_snipedeck_format`
 //! (steve12345585/snipe-libs). A save of the same deck must give the same bytes, and a load must give
 //! the same presentation and the same damage report.
 //! `SNIPEDECK_BLESS_GOLDEN=1` rewrites them. Only do that for a deliberate format change.

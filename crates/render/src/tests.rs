@@ -3935,7 +3935,7 @@ fn metafile_scaled_viewport_places_each_sub_picture_in_its_half() {
 
 #[test]
 fn chart_outer_border_strokes_inside_frame_and_respects_no_fill() {
-    use deckcraft_model::style::Line;
+    use snipedeck_model::style::Line;
     let mut c = Chart::sample(ChartType::Column);
     c.chart_fill = Some(Fill::solid(ColorRef::rgb(Rgba::WHITE)));
     c.chart_line = Some(Line::solid(ColorRef::rgb(Rgba::rgb(0xFF, 0x00, 0x00)), 4.0));

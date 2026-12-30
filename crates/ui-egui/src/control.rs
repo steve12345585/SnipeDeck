@@ -1070,7 +1070,7 @@ mod tests {
 
     #[test]
     fn opening_icon_sheet_or_dialog_closes_palette() -> Result<(), Box<dyn Error>> {
-        let session = deckcraft_engine::Session::with_new();
+        let session = snipedeck_engine::Session::with_new();
         let (sender, receiver) = mpsc::channel();
         let mut harness =
             harness_with(session, crate::Services::default(), egui_kittest::Harness::builder().with_size(egui::vec2(1000.0, 700.0)), |platform| {

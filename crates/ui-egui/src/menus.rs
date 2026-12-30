@@ -95,7 +95,7 @@ mod tests {
     /// clutter the user-facing Command Palette.
     #[test]
     fn palette_hides_internal_debug_commands_but_engine_keeps_them() {
-        let mut session = deckcraft_engine::Session::with_new();
+        let mut session = snipedeck_engine::Session::with_new();
         let entries = palette_entries(&session);
         for id in ["file.render", "slide.inspect", "slide.actions", "document.inspect", "commands.list"] {
             assert!(entries.iter().all(|entry| entry.command().id != id), "{id} should be hidden from the palette");

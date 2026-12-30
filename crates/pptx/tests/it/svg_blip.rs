@@ -4,7 +4,7 @@
 
 use std::io::{Cursor, Read, Write};
 
-use deckcraft_model::defaults;
+use snipedeck_model::defaults;
 
 const SVG_EXT_URI: &str = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}";
 const IMAGE_REL_TYPE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
@@ -24,7 +24,7 @@ fn sample_png() -> Vec<u8> {
 }
 
 fn build_pptx_with_svg_blip(shape_xml: &str, png: &[u8], svg: &[u8]) -> Vec<u8> {
-    let base = deckcraft_pptx::export(&defaults::new_presentation(None)).expect("base export");
+    let base = snipedeck_pptx::export(&defaults::new_presentation(None)).expect("base export");
     let mut z = zip::ZipArchive::new(Cursor::new(base)).expect("base zip");
     let mut out = zip::ZipWriter::new(Cursor::new(Vec::new()));
     let o = zip::write::SimpleFileOptions::default();
@@ -88,7 +88,7 @@ fn resolve_slide_target(target: &str) -> String {
 fn assert_saved_blip_has_raster_and_svg(saved: &[u8], shape_tag: &str, shape_name: &str, expected_png: &[u8], expected_svg: &[u8]) {
     // Content types must declare both png and svg.
     let ct_bytes = read_zip_entry(saved, "[Content_Types].xml");
-    let ct_doc = deckcraft_pptx::parse_xml(&ct_bytes).expect("parse content types");
+    let ct_doc = snipedeck_pptx::parse_xml(&ct_bytes).expect("parse content types");
     let has_content_type = |ext: &str, expected_ct: &str| {
         ct_doc
             .root
@@ -104,7 +104,7 @@ fn assert_saved_blip_has_raster_and_svg(saved: &[u8], shape_tag: &str, shape_nam
 
     // Locate the shape and its blipFill in slide1.xml.
     let slide_bytes = read_zip_entry(saved, "ppt/slides/slide1.xml");
-    let slide_doc = deckcraft_pptx::parse_xml(&slide_bytes).expect("parse slide1.xml");
+    let slide_doc = snipedeck_pptx::parse_xml(&slide_bytes).expect("parse slide1.xml");
     let sp_tree = slide_doc.root.path(&["cSld", "spTree"]).expect("spTree");
     let shape = sp_tree
         .children_named(shape_tag)
@@ -132,7 +132,7 @@ fn assert_saved_blip_has_raster_and_svg(saved: &[u8], shape_tag: &str, shape_nam
 
     // Resolve both relationships in slide1.xml.rels.
     let rels_bytes = read_zip_entry(saved, "ppt/slides/_rels/slide1.xml.rels");
-    let rels_doc = deckcraft_pptx::parse_xml(&rels_bytes).expect("parse slide1.xml.rels");
+    let rels_doc = snipedeck_pptx::parse_xml(&rels_bytes).expect("parse slide1.xml.rels");
     let find_rel = |rid: &str| {
         let rel = rels_doc
             .root
@@ -158,13 +158,13 @@ fn picture_with_raster_fallback_and_svg_blip_keeps_both_on_save() {
     let png = sample_png();
     let input = build_pptx_with_svg_blip(PIC_XML, &png, SVG_BYTES);
 
-    let first_loaded = deckcraft_pptx::import(&input).expect("first import");
-    let first_saved = deckcraft_pptx::export(&first_loaded).expect("first export");
+    let first_loaded = snipedeck_pptx::import(&input).expect("first import");
+    let first_saved = snipedeck_pptx::export(&first_loaded).expect("first export");
     assert_saved_blip_has_raster_and_svg(&first_saved, "pic", "Vector Picture", &png, SVG_BYTES);
 
     // Survives a second load/save round trip as well.
-    let second_loaded = deckcraft_pptx::import(&first_saved).expect("second import");
-    let second_saved = deckcraft_pptx::export(&second_loaded).expect("second export");
+    let second_loaded = snipedeck_pptx::import(&first_saved).expect("second import");
+    let second_saved = snipedeck_pptx::export(&second_loaded).expect("second export");
     assert_saved_blip_has_raster_and_svg(&second_saved, "pic", "Vector Picture", &png, SVG_BYTES);
 }
 
@@ -173,7 +173,7 @@ fn shape_picture_fill_with_raster_fallback_and_svg_blip_keeps_both_on_save() {
     let png = sample_png();
     let input = build_pptx_with_svg_blip(SHAPE_FILL_XML, &png, SVG_BYTES);
 
-    let loaded = deckcraft_pptx::import(&input).expect("import");
-    let saved = deckcraft_pptx::export(&loaded).expect("export");
+    let loaded = snipedeck_pptx::import(&input).expect("import");
+    let saved = snipedeck_pptx::export(&loaded).expect("export");
     assert_saved_blip_has_raster_and_svg(&saved, "sp", "Vector Fill Shape", &png, SVG_BYTES);
 }

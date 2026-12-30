@@ -2165,7 +2165,7 @@ fn selecting_transition_in_gallery_auto_previews_when_enabled() {
     use egui::accesskit::Role;
 
     for expanded in [false, true] {
-        let mut s = deckcraft_engine::Session::with_new();
+        let mut s = snipedeck_engine::Session::with_new();
         s.execute("slide.new", &json!({})).unwrap();
         let mut h = harness(s, Services::default());
         h.state_mut().ui.tab = "Transitions".into();
@@ -2197,7 +2197,7 @@ fn selecting_transition_in_gallery_auto_previews_when_enabled() {
 /// preview never auto-advances, whatever "After" timing the slide carries.
 #[test]
 fn auto_preview_keeps_the_slide_selection_and_never_auto_advances() {
-    let mut s = deckcraft_engine::Session::with_new();
+    let mut s = snipedeck_engine::Session::with_new();
     s.execute("slide.new", &json!({})).unwrap();
     s.execute("slide.new", &json!({})).unwrap();
     s.execute("slide.go", &json!({"index": 0})).unwrap();
@@ -2250,7 +2250,7 @@ fn auto_preview_keeps_the_slide_selection_and_never_auto_advances() {
 /// #1655: when auto_preview_transitions is disabled, selecting a transition does not play preview.
 #[test]
 fn selecting_transition_does_not_auto_preview_when_disabled() {
-    let mut s = deckcraft_engine::Session::with_new();
+    let mut s = snipedeck_engine::Session::with_new();
     s.execute("slide.new", &json!({})).unwrap();
     let mut h = harness(s, Services::default());
     h.state_mut().ui.tab = "Transitions".into();
@@ -2283,7 +2283,7 @@ fn selecting_transition_does_not_auto_preview_when_disabled() {
 #[test]
 fn transition_preview_closes_with_pending_or_playing_animation_steps() {
     for start in ["onClick", "withPrevious"] {
-        let mut s = deckcraft_engine::Session::with_new();
+        let mut s = snipedeck_engine::Session::with_new();
         let id = s.active().unwrap().doc.slides[0].shapes[0].id;
         s.execute("animation.add", &json!({"effect": "fade", "class": "entrance", "ids": [id.0], "start": start, "duration": 10000})).unwrap();
         s.execute("transition.set", &json!({"kind": "push", "duration": 1000})).unwrap();
@@ -2304,7 +2304,7 @@ fn transition_preview_closes_with_pending_or_playing_animation_steps() {
 /// Reading previews must request the next frame themselves when drawing clears the transition.
 #[test]
 fn reading_transition_completion_schedules_its_exit_frame() {
-    let mut s = deckcraft_engine::Session::with_new();
+    let mut s = snipedeck_engine::Session::with_new();
     s.execute("transition.set", &json!({"kind": "push", "duration": 1000})).unwrap();
     let doc = s.active().unwrap().doc.clone();
     let mut h = harness(s, Services::default());
@@ -2338,9 +2338,9 @@ fn reading_transition_completion_schedules_its_exit_frame() {
 #[test]
 fn transition_preview_suppresses_slide_media_but_keeps_transition_sound() {
     use super::media::TRANSITION_SOUND;
-    use deckcraft_model::{MediaClip, Shape, ShapeKind};
+    use snipedeck_model::{MediaClip, Shape, ShapeKind};
 
-    let mut session = deckcraft_engine::Session::with_new();
+    let mut session = snipedeck_engine::Session::with_new();
     session.execute("transition.set", &json!({"kind": "push", "duration": 1000})).unwrap();
     let autoplay = ShapeId(4000);
     let cued = ShapeId(4001);
@@ -2352,7 +2352,7 @@ fn transition_preview_suppresses_slide_media_but_keeps_transition_sound() {
             for (id, auto) in [(autoplay, true), (cued, false)] {
                 slide.shapes.push(Shape {
                     id,
-                    xfrm: Some(deckcraft_geom::Xfrm::new(20.0, 20.0, 100.0, 100.0)),
+                    xfrm: Some(snipedeck_geom::Xfrm::new(20.0, 20.0, 100.0, 100.0)),
                     kind: ShapeKind::Media(MediaClip { media, autoplay: auto, volume: 1.0, duration_ms: 2000, ..Default::default() }),
                     ..Default::default()
                 });

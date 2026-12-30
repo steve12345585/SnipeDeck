@@ -4,11 +4,11 @@
 use std::io::{Cursor, Read, Write};
 use std::sync::Arc;
 
-use deckcraft_color::{ColorTransform, Rgba, SchemeSlot};
-use deckcraft_geom::Xfrm;
-use deckcraft_model::chart::{Chart, ChartType};
-use deckcraft_model::style::{ColorRef, Dash, Fill};
-use deckcraft_model::{LayoutType, Presentation, Shape, ShapeId, ShapeKind, defaults};
+use snipedeck_color::{ColorTransform, Rgba, SchemeSlot};
+use snipedeck_geom::Xfrm;
+use snipedeck_model::chart::{Chart, ChartType};
+use snipedeck_model::style::{ColorRef, Dash, Fill};
+use snipedeck_model::{LayoutType, Presentation, Shape, ShapeId, ShapeKind, defaults};
 
 fn chart_pptx() -> Vec<u8> {
     let mut p = defaults::new_presentation(None);
@@ -26,7 +26,7 @@ fn chart_pptx() -> Vec<u8> {
     };
     slide.shapes.push(shape);
     p.slides.push(Arc::new(slide));
-    deckcraft_pptx::export(&p).expect("export")
+    snipedeck_pptx::export(&p).expect("export")
 }
 
 fn patch_chart_xml(bytes: &[u8], f: impl Fn(&str) -> String) -> Vec<u8> {
@@ -76,14 +76,14 @@ fn with_chart_space_ln(xml: &str, ln_xml: &str) -> String {
 fn chart_outer_border_imports_and_round_trips() {
     let ln = r#"<a:ln w="19050"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill><a:prstDash val="dash"/></a:ln>"#;
     let patched = patch_chart_xml(&chart_pptx(), |xml| with_chart_space_ln(xml, ln));
-    let imported = deckcraft_pptx::import(&patched).expect("import");
+    let imported = snipedeck_pptx::import(&patched).expect("import");
     let line = chart_of(&imported).chart_line.as_ref().expect("chart_line parsed");
     assert_eq!(line.width, Some(1.5));
     assert_eq!(line.fill, Some(Fill::solid(ColorRef::rgb(Rgba::rgb(0xCB, 0xD5, 0xE1)))));
     assert_eq!(line.dash, Some(Dash::Preset { name: "dash".into() }));
 
-    let reexported = deckcraft_pptx::export(&imported).expect("re-export");
-    let reimported = deckcraft_pptx::import(&reexported).expect("re-import");
+    let reexported = snipedeck_pptx::export(&imported).expect("re-export");
+    let reimported = snipedeck_pptx::import(&reexported).expect("re-import");
     assert_eq!(chart_of(&reimported).chart_line.as_ref(), Some(line));
 }
 
@@ -91,7 +91,7 @@ fn chart_outer_border_imports_and_round_trips() {
 fn chart_outer_border_no_fill_is_preserved() {
     let ln = r#"<a:ln><a:noFill/></a:ln>"#;
     let patched = patch_chart_xml(&chart_pptx(), |xml| with_chart_space_ln(xml, ln));
-    let imported = deckcraft_pptx::import(&patched).expect("import");
+    let imported = snipedeck_pptx::import(&patched).expect("import");
     let line = chart_of(&imported).chart_line.as_ref().expect("chart_line parsed");
     assert_eq!(line.fill, Some(Fill::None));
 }
@@ -99,13 +99,13 @@ fn chart_outer_border_no_fill_is_preserved() {
 #[test]
 fn chart_outer_border_preserves_color_transforms_and_custom_dash() {
     let srgb_ln = r#"<a:ln w="12700"><a:solidFill><a:srgbClr val="FFFFFF"><a:shade val="0"/></a:srgbClr></a:solidFill><a:custDash><a:ds d="400000" sp="200000"/></a:custDash></a:ln>"#;
-    let imported = deckcraft_pptx::import(&patch_chart_xml(&chart_pptx(), |xml| with_chart_space_ln(xml, srgb_ln))).expect("import srgb");
+    let imported = snipedeck_pptx::import(&patch_chart_xml(&chart_pptx(), |xml| with_chart_space_ln(xml, srgb_ln))).expect("import srgb");
     let line = chart_of(&imported).chart_line.as_ref().expect("chart_line parsed");
     assert_eq!(line.fill, Some(Fill::solid(ColorRef::rgb(Rgba::WHITE).with(ColorTransform::Shade(0)))));
     assert_eq!(line.dash, Some(Dash::Custom { pattern: vec![(4.0, 2.0)] }));
 
     let scheme_ln = r#"<a:ln w="12700"><a:solidFill><a:schemeClr val="accent1"><a:lumMod val="20000"/><a:lumOff val="80000"/></a:schemeClr></a:solidFill></a:ln>"#;
-    let imported = deckcraft_pptx::import(&patch_chart_xml(&chart_pptx(), |xml| with_chart_space_ln(xml, scheme_ln))).expect("import scheme");
+    let imported = snipedeck_pptx::import(&patch_chart_xml(&chart_pptx(), |xml| with_chart_space_ln(xml, scheme_ln))).expect("import scheme");
     let line = chart_of(&imported).chart_line.as_ref().expect("chart_line parsed");
     assert_eq!(
         line.fill,
