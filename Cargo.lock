@@ -7418,7 +7418,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "chrono",
  "cpal",
@@ -7442,7 +7442,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-anim"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "serde",
  "snipedeck-geom",
@@ -7451,7 +7451,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-cli"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft",
  "serde_json",
@@ -7462,14 +7462,14 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-color"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-drawingml",
 ]
 
 [[package]]
 name = "snipedeck-engine"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "chrono",
  "craft-metafile",
@@ -7500,7 +7500,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-fonts"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft",
  "epaint_default_fonts",
@@ -7513,7 +7513,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-format"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-deckcraft-format",
  "craft-rtf",
@@ -7524,7 +7524,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-geom"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-drawingml",
  "kurbo",
@@ -7533,7 +7533,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-mcp"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft",
  "craft-mcp-server",
@@ -7545,7 +7545,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-media"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-audio",
  "craft-media",
@@ -7558,7 +7558,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-model"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-drawingml",
  "serde",
@@ -7571,7 +7571,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-pdf"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-pdf",
  "hayro-syntax",
@@ -7589,7 +7589,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-ppt"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "image",
  "log",
@@ -7604,7 +7604,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-pptx"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-audio",
  "craft-cfb",
@@ -7625,7 +7625,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-render"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft-metafile",
  "image",
@@ -7644,7 +7644,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-text"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "chrono",
  "craft",
@@ -7660,7 +7660,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-ui-egui"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "chrono",
  "craft",
@@ -7691,7 +7691,7 @@ dependencies = [
 
 [[package]]
 name = "snipedeck-web"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "craft",
  "eframe",
@@ -9694,7 +9694,7 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 
 [[package]]
 name = "xtask"
-version = "0.20.4"
+version = "0.20.5"
 dependencies = [
  "serde_json",
 ]
